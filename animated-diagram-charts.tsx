@@ -23,6 +23,7 @@ import {
   Eye,
   Wrench,
   MessageSquare,
+  Play,
 } from "lucide-react"
 
 interface Node {
@@ -93,6 +94,16 @@ const GoogleMapsLogo = () => (
   </svg>
 )
 
+const YouTubeLogo = () => (
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+    <path
+      d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814z"
+      fill="#FF0000"
+    />
+    <path d="M9.545 15.568V8.432L15.818 12l-6.273 3.568z" fill="#FFFFFF"/>
+  </svg>
+)
+
 // Grid-based layout with consistent spacing
 const GRID_SIZE = 120 // Reduced for closer spacing
 const START_X = 400 // Moved further right to avoid input field overlap
@@ -156,13 +167,13 @@ const aiQueryNodes: Node[] = [
     description: "Search Engine",
   },
   {
-    id: "yahoo",
+    id: "youtube",
     x: INPUT_X + GRID_SIZE * 6,
     y: START_Y + GRID_SIZE * 1.9,
-    title: "Yahoo",
-    icon: <YahooLogo />,
+    title: "YouTube",
+    icon: <YouTubeLogo />,
     level: 2,
-    description: "Search Engine",
+    description: "Video Search",
   },
   {
     id: "google-maps",
@@ -1138,7 +1149,7 @@ export default function AnimatedDiagramCharts() {
                     } relative`}
                   >
                     {isSelected && !isUserQuestion && (
-                      <div className="absolute -left-3 top-0 w-2 h-2 bg-green-400 rounded-full animate-pulse"></div>
+                      <div className="absolute -left-3 top-1/2 -translate-y-1/2 w-2 h-2 bg-green-400 rounded-full animate-pulse"></div>
                     )}
                     <h3
                       className={`font-medium text-xs leading-tight ${
@@ -1346,7 +1357,7 @@ export default function AnimatedDiagramCharts() {
                     } relative`}
                   >
                     {coreProcessAnimatedNodes.has(node.id) && (
-                      <div className="absolute -left-3 top-0 w-2 h-2 bg-green-400 rounded-full animate-pulse"></div>
+                      <div className="absolute -left-3 top-1/2 -translate-y-1/2 w-2 h-2 bg-green-400 rounded-full animate-pulse"></div>
                     )}
                     <h3 className="font-medium text-white text-xs leading-tight">{node.title}</h3>
                   </div>
@@ -1528,7 +1539,7 @@ export default function AnimatedDiagramCharts() {
                     } relative`}
                   >
                     {seoAnimatedNodes.has(node.id) && (
-                      <div className="absolute -left-3 top-0 w-2 h-2 bg-green-400 rounded-full animate-pulse"></div>
+                      <div className="absolute -left-3 top-1/2 -translate-y-1/2 w-2 h-2 bg-green-400 rounded-full animate-pulse"></div>
                     )}
                     <h3 className="font-medium text-white text-xs leading-tight">{node.title}</h3>
                   </div>
@@ -1697,7 +1708,7 @@ export default function AnimatedDiagramCharts() {
                     } relative`}
                   >
                     {seoAgentAnimatedNodes.has(node.id) && (
-                      <div className="absolute -left-3 top-0 w-2 h-2 bg-green-400 rounded-full animate-pulse"></div>
+                      <div className="absolute -left-3 top-1/2 -translate-y-1/2 w-2 h-2 bg-green-400 rounded-full animate-pulse"></div>
                     )}
                     <h3 className="font-medium text-white text-xs leading-tight">{node.title}</h3>
                   </div>
