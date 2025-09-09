@@ -183,6 +183,10 @@ const config: Config = {
   			'typingCursor': {
   				'0%, 50%': { opacity: '1' },
   				'51%, 100%': { opacity: '0' }
+  			},
+  			'fadeIn': {
+  				'0%': { opacity: '0' },
+  				'100%': { opacity: '1' }
   			}
   		},
   		animation: {
@@ -201,7 +205,8 @@ const config: Config = {
   			'activeIndicator': 'activeIndicator 0.8s ease-in-out infinite',
   			'slideInRight': 'slideInRight 0.2s cubic-bezier(0.25, 0.46, 0.45, 0.94)',
   			'progressBar': 'progressBar 1.2s ease-out',
-  			'typingCursor': 'typingCursor 1s ease-in-out infinite',
+  			'typingCursor': 'typingCursor 0.8s ease-in-out infinite',
+  			'fadeIn': 'fadeIn 0.1s ease-out',
   			'gentleFloat': 'gentleFloat 2.5s ease-in-out infinite'
   		}
   	}

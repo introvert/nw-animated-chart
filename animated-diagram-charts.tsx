@@ -119,11 +119,11 @@ const DownArrowIcon = () => (
   </svg>
 )
 
-// Grid-based layout with consistent spacing
-const GRID_SIZE = 120 // Reduced for closer spacing
-const START_X = 400 // Moved further right to avoid input field overlap
-const INPUT_X = 80 // Separate position for input field
-const START_Y = 30 // Moved higher in the container
+// Grid-based layout with increased spacing
+const GRID_SIZE = 120 // Grid unit size
+const START_X = 500 // Increased distance from input field
+const INPUT_X = 80 // Input field position (left side)
+const START_Y = 30 // Vertical position
 
 // AI Query Flow nodes - closer and evenly aligned
 const aiQueryNodes: Node[] = [
@@ -523,7 +523,17 @@ export default function AnimatedDiagramCharts() {
   }, [])
 
   useEffect(() => {
-    const fullText = "What is the suitable tool for CRM in Finland?"
+    // Array of questions to cycle through
+    const questions = [
+      "What is the suitable tool for CRM in Finland?",
+      "Best project management software for startups?",
+      "How to optimize SEO for e-commerce websites?",
+      "Which AI tools are best for content creation?",
+      "Top cloud storage solutions for businesses?",
+      "What are the latest digital marketing trends?"
+    ]
+
+    let currentQuestionIndex = 0
     const aiProviders = ["openai", "perplexity", "google-ai"]
     const searchEngines = ["google-search", "bing", "yahoo", "google-maps"]
 
@@ -531,125 +541,136 @@ export default function AnimatedDiagramCharts() {
     const allAiNodes = aiQueryNodes.map((node) => node.id)
     setAiQueryAnimatedNodes(new Set(allAiNodes))
 
-    // Start typing animation - faster and more natural
-    setIsTyping(true)
-    let currentIndex = 0
+    const startTypingCycle = () => {
+      const currentQuestion = questions[currentQuestionIndex]
 
-    const typeNextCharacter = () => {
-      if (currentIndex <= fullText.length) {
-        setTypedText(fullText.slice(0, currentIndex))
-        currentIndex++
+      // SMOOTH APPROACH: Consistent, smooth typing animation
+      setIsTyping(true)
+      setTypedText("") // Clear previous text
+      let currentIndex = 0
+      let lastTime = 0
+      const targetSpeed = 60 // Characters per second for smooth, slightly slower typing
 
-        // Add slight random variation to typing speed for more natural feel
-        const baseDelay = 40 // Base typing speed (was 50ms)
-        const randomVariation = Math.random() * 30 // 0-30ms variation
-        const delay = baseDelay + randomVariation
+      const smoothType = (timestamp) => {
+        if (lastTime === 0) lastTime = timestamp
 
-        setTimeout(typeNextCharacter, delay)
-      } else {
-        setIsTyping(false)
+        const elapsed = timestamp - lastTime
+        const charactersToAdd = Math.floor((elapsed / 1000) * targetSpeed)
 
-        // Start the cycling animation after typing is complete
-        const startCycling = () => {
-          // Clear previous selections and tooltips
-          setAiQueryAnimatedConnections(new Set())
-          setFlashingNodes(new Set())
-          setActiveTooltips(new Map())
-
-          // Randomly select one AI provider
-          const randomAi = aiProviders[Math.floor(Math.random() * aiProviders.length)]
-          setSelectedAiProvider(randomAi)
-          setFlashingNodes(new Set([randomAi]))
-
-          // Animate connection from user question to selected AI
-          setTimeout(() => {
-            setAiQueryAnimatedConnections((prev) => new Set([...prev, `user-question-${randomAi}`]))
-          }, 500)
-
-          // Then randomly select 1-3 search engines
-          setTimeout(() => {
-            const numSearchEngines = Math.floor(Math.random() * 3) + 1 // 1-3 search engines
-            const shuffledSearchEngines = [...searchEngines].sort(() => 0.5 - Math.random())
-            const selectedEngines = shuffledSearchEngines.slice(0, numSearchEngines)
-
-            setSelectedSearchEngines(selectedEngines)
-
-            // Add selected search engines to flashing nodes
-            setFlashingNodes((prev) => new Set([...prev, ...selectedEngines]))
-
-            // Animate connections from AI to search engines and show tooltips
-            selectedEngines.forEach((engine, index) => {
-              setTimeout(() => {
-                setAiQueryAnimatedConnections((prev) => new Set([...prev, `${randomAi}-${engine}`]))
-
-                // Show tooltip when data arrives at search engine
-                setTimeout(() => {
-                  const randomTooltip = tooltipExamples[Math.floor(Math.random() * tooltipExamples.length)]
-                  setActiveTooltips(
-                    (prev) =>
-                      new Map(
-                        prev.set(engine, {
-                          id: engine,
-                          content: randomTooltip.content,
-                          subContent: randomTooltip.subContent,
-                          newPosition: randomTooltip.newPosition,
-                          status: randomTooltip.status,
-                          change: randomTooltip.change,
-                        }),
-                      ),
-                  )
-
-                  // Update tooltip content after a delay to show progression
-                  if (randomTooltip.status === "analyzing" || randomTooltip.status === "processing") {
-                    setTimeout(() => {
-                      const completeTooltip = tooltipExamples.find((t) => t.status === "complete") || tooltipExamples[1]
-                      setActiveTooltips(
-                        (prev) =>
-                          new Map(
-                            prev.set(engine, {
-                              id: engine,
-                              content: completeTooltip.content,
-                              subContent: completeTooltip.subContent,
-                              newPosition: completeTooltip.newPosition,
-                              status: completeTooltip.status,
-                              change: completeTooltip.change,
-                            }),
-                          ),
-                      )
-                    }, 2000)
-                  }
-                }, 800)
-              }, index * 200)
-            })
-
-            // Stop flashing after connections are made, but keep connections visible
-            setTimeout(() => {
-              setFlashingNodes(new Set())
-            }, 2000)
-
-            // Hide tooltips after some time
-            setTimeout(() => {
-              setActiveTooltips(new Map())
-            }, 6000)
-          }, 1000)
+        if (charactersToAdd > 0 && currentIndex < currentQuestion.length) {
+          currentIndex = Math.min(currentIndex + charactersToAdd, currentQuestion.length)
+          setTypedText(currentQuestion.slice(0, currentIndex))
+          lastTime = timestamp
         }
 
-        // Start first cycle
-        setTimeout(startCycling, 500)
+        if (currentIndex < currentQuestion.length) {
+          requestAnimationFrame(smoothType)
+        } else {
+          setIsTyping(false)
 
-        // Set up cycling interval - faster cycles
-        const cyclingInterval = setInterval(() => {
-          setCycleCount((prev) => prev + 1)
-          startCycling()
-        }, 5000) // New cycle every 5 seconds for faster animation
+          // Move to next question for next cycle
+          currentQuestionIndex = (currentQuestionIndex + 1) % questions.length
 
-        // Cleanup interval on unmount
-        return () => clearInterval(cyclingInterval)
+          // Start the cycling animation after typing is complete
+          const startCycling = () => {
+            // Clear previous selections and tooltips
+            setAiQueryAnimatedConnections(new Set())
+            setFlashingNodes(new Set())
+            setActiveTooltips(new Map())
+
+            // Randomly select one AI provider
+            const randomAi = aiProviders[Math.floor(Math.random() * aiProviders.length)]
+            setSelectedAiProvider(randomAi)
+            setFlashingNodes(new Set([randomAi]))
+
+            // Animate connection from user question to selected AI
+            setTimeout(() => {
+              setAiQueryAnimatedConnections((prev) => new Set([...prev, `user-question-${randomAi}`]))
+            }, 500)
+
+            // Then randomly select 1-3 search engines
+            setTimeout(() => {
+              const numSearchEngines = Math.floor(Math.random() * 3) + 1 // 1-3 search engines
+              const shuffledSearchEngines = [...searchEngines].sort(() => 0.5 - Math.random())
+              const selectedEngines = shuffledSearchEngines.slice(0, numSearchEngines)
+
+              setSelectedSearchEngines(selectedEngines)
+
+              // Add selected search engines to flashing nodes
+              setFlashingNodes((prev) => new Set([...prev, ...selectedEngines]))
+
+              // Animate connections from AI to search engines and show tooltips
+              selectedEngines.forEach((engine, index) => {
+                setTimeout(() => {
+                  setAiQueryAnimatedConnections((prev) => new Set([...prev, `${randomAi}-${engine}`]))
+
+                  // Show tooltip when data arrives at search engine
+                  setTimeout(() => {
+                    const randomTooltip = tooltipExamples[Math.floor(Math.random() * tooltipExamples.length)]
+                    setActiveTooltips(
+                      (prev) =>
+                        new Map(
+                          prev.set(engine, {
+                            id: engine,
+                            content: randomTooltip.content,
+                            subContent: randomTooltip.subContent,
+                            newPosition: randomTooltip.newPosition,
+                            status: randomTooltip.status,
+                            change: randomTooltip.change,
+                          }),
+                        ),
+                    )
+
+                    // Update tooltip content after a delay to show progression
+                    if (randomTooltip.status === "analyzing" || randomTooltip.status === "processing") {
+                      setTimeout(() => {
+                        const completeTooltip = tooltipExamples.find((t) => t.status === "complete") || tooltipExamples[1]
+                        setActiveTooltips(
+                          (prev) =>
+                            new Map(
+                              prev.set(engine, {
+                                id: engine,
+                                content: completeTooltip.content,
+                                subContent: completeTooltip.subContent,
+                                newPosition: completeTooltip.newPosition,
+                                status: completeTooltip.status,
+                                change: completeTooltip.change,
+                              }),
+                            ),
+                        )
+                      }, 2000)
+                    }
+                  }, 800)
+                }, index * 200)
+              })
+
+              // Stop flashing after connections are made, but keep connections visible
+              setTimeout(() => {
+                setFlashingNodes(new Set())
+              }, 2000)
+
+              // Hide tooltips after some time, then start next question cycle
+              setTimeout(() => {
+                setActiveTooltips(new Map())
+                // Start next question cycle after a brief pause
+                setTimeout(() => {
+                  startTypingCycle()
+                }, 1000)
+              }, 4000)
+            }, 1000)
+          }
+
+          // Start first cycle
+          setTimeout(startCycling, 500)
+        }
       }
+
+      // Start the smooth typing animation
+      requestAnimationFrame(smoothType)
     }
 
-    // Start the typing animation
-    typeNextCharacter()
+    // Start the first question cycle
+    startTypingCycle()
 
     // Continue with other sections...
     // Animate nodes first with faster, smoother timing
@@ -1081,7 +1102,7 @@ export default function AnimatedDiagramCharts() {
                       >
                         <MessageSquare className="w-4 h-4 mr-3 flex-shrink-0 text-zinc-400" />
                         <span className="text-sm font-mono">
-                          {typedText}
+                          <span className="animate-fadeIn">{typedText}</span>
                           {isTyping && <span className="animate-typingCursor text-white font-thin">|</span>}
                         </span>
                       </div>
