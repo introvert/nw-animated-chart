@@ -1151,11 +1151,7 @@ export default function AnimatedDiagramCharts() {
                     {isSelected && !isUserQuestion && (
                       <div className="absolute -left-3 top-1/2 -translate-y-1/2 w-2 h-2 bg-green-400 rounded-full animate-pulse"></div>
                     )}
-                    <h3
-                      className={`font-medium text-xs leading-tight ${
-                        isFlashing ? "text-white" : isSelected ? "text-green-400" : "text-white"
-                      }`}
-                    >
+                    <h3 className="font-medium text-xs leading-tight text-white">
                       {node.title}
                     </h3>
                   </div>
