@@ -142,7 +142,7 @@ const createAiQueryNodes = (responsiveSpacing: { inputToAI: number; inputToSearc
     id: "user-question",
     x: INPUT_X + GRID_SIZE * 0.5, // Keep input position the same
     y: START_Y + GRID_SIZE * 1.5,
-    title: "User Question",
+    title: "User Query",
     icon: <MessageSquare className="w-4 h-4" />,
     level: 0,
     description: "Query Input",
@@ -795,8 +795,8 @@ export default function AnimatedDiagramCharts() {
     let fromX, toX
 
     if (fromNode.id === "user-question") {
-      // User question (320px wide) → AI nodes
-      fromX = fromNode.x + 320 // Right edge of user question
+      // User query (320px wide) → AI nodes
+      fromX = fromNode.x + 320 // Right edge of user query
       toX = toNode.x // Left edge of AI node
     } else {
       // AI nodes (48px wide) → Search engines
@@ -820,8 +820,8 @@ export default function AnimatedDiagramCharts() {
     let fromX, toX
 
     if (fromNode.id === "user-question") {
-      // User question (320px wide) → AI nodes
-      fromX = fromNode.x + 320 // Right edge of user question
+      // User query (320px wide) → AI nodes
+      fromX = fromNode.x + 320 // Right edge of user query
       toX = toNode.x // Left edge of AI node
     } else {
       // AI nodes (48px wide) → Search engines
@@ -1233,13 +1233,7 @@ export default function AnimatedDiagramCharts() {
                             </div>
                           ) : (
                             <div
-                              className={`text-[10px] animate-fadeIn flex items-center gap-1 ${
-                                tooltip.status === "analyzing"
-                                  ? "text-blue-300"
-                                  : tooltip.status === "processing"
-                                    ? "text-purple-300"
-                                    : "text-zinc-400"
-                              }`}
+                              className="text-[10px] animate-fadeIn flex items-center gap-1 text-zinc-400"
                             >
                               {tooltip.hasTargetIcon && <TargetIcon />}
                               <span>
