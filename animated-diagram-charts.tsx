@@ -523,31 +523,11 @@ export default function AnimatedDiagramCharts() {
   const [flashingNodes, setFlashingNodes] = useState<Set<string>>(new Set())
   const [cycleCount, setCycleCount] = useState(0)
   const [activeTooltips, setActiveTooltips] = useState<Map<string, TooltipData>>(new Map())
-  const [screenWidth, setScreenWidth] = useState(typeof window !== 'undefined' ? window.innerWidth : 1200)
 
-  // Responsive spacing hook
-  useEffect(() => {
-    const handleResize = () => {
-      setScreenWidth(window.innerWidth)
-    }
 
-    window.addEventListener('resize', handleResize)
-    return () => window.removeEventListener('resize', handleResize)
-  }, [])
-
-  // Memoize responsive spacing to avoid recalculation
-  const responsiveSpacing = useMemo(() => {
-    if (screenWidth < 1024) {
-      return { inputToAI: 3.2, inputToSearch: 5.5 }
-    } else if (screenWidth < 1440) {
-      return { inputToAI: 4.2, inputToSearch: 6.8 }
-    } else {
-      return { inputToAI: 4.8, inputToSearch: 7.5 }
-    }
-  }, [screenWidth])
-
-  // Create responsive nodes based on screen size
-  const aiQueryNodes = useMemo(() => createAiQueryNodes(responsiveSpacing), [responsiveSpacing])
+  // Fixed spacing - let browser handle responsiveness
+  const fixedSpacing = { inputToAI: 4.5, inputToSearch: 7.0 }
+  const aiQueryNodes = useMemo(() => createAiQueryNodes(fixedSpacing), [])
 
   // Define arrays at component level for access in animation events
   const aiProviders = ["openai", "perplexity", "google-ai"]
@@ -811,10 +791,21 @@ export default function AnimatedDiagramCharts() {
 
   // Calculate orthogonal (elbow) path between two nodes
   const calculateOrthogonalPath = (fromNode: Node, toNode: Node) => {
-    const fromX = fromNode.x + (fromNode.id === "user-question" ? 160 : 24) // Center of smaller nodes
-    const fromY = fromNode.y + 24
-    const toX = toNode.x + 24
-    const toY = toNode.y + 24
+    // Connection points: right edge of source → left edge of destination
+    let fromX, toX
+
+    if (fromNode.id === "user-question") {
+      // User question (320px wide) → AI nodes
+      fromX = fromNode.x + 320 // Right edge of user question
+      toX = toNode.x // Left edge of AI node
+    } else {
+      // AI nodes (48px wide) → Search engines
+      fromX = fromNode.x + 48 // Right edge of AI node
+      toX = toNode.x // Left edge of search engine
+    }
+
+    const fromY = fromNode.y + 24 // Vertical center
+    const toY = toNode.y + 24 // Vertical center
 
     // Calculate elbow point for clean orthogonal routing
     const midX = fromX + (toX - fromX) * 0.6
@@ -825,10 +816,21 @@ export default function AnimatedDiagramCharts() {
 
   // Calculate smooth Bézier curve path between two nodes
   const calculateBezierPath = (fromNode: Node, toNode: Node) => {
-    const fromX = fromNode.x + (fromNode.id === "user-question" ? 160 : 24)
-    const fromY = fromNode.y + 24
-    const toX = toNode.x + 24
-    const toY = toNode.y + 24
+    // Connection points: right edge of source → left edge of destination
+    let fromX, toX
+
+    if (fromNode.id === "user-question") {
+      // User question (320px wide) → AI nodes
+      fromX = fromNode.x + 320 // Right edge of user question
+      toX = toNode.x // Left edge of AI node
+    } else {
+      // AI nodes (48px wide) → Search engines
+      fromX = fromNode.x + 48 // Right edge of AI node
+      toX = toNode.x // Left edge of search engine
+    }
+
+    const fromY = fromNode.y + 24 // Vertical center (48px height / 2)
+    const toY = toNode.y + 24 // Vertical center
 
     // Calculate control points for smooth curve
     const deltaX = toX - fromX
@@ -911,7 +913,10 @@ export default function AnimatedDiagramCharts() {
             </div>
 
             {/* SVG for connections */}
-            <svg className="absolute inset-0 w-full h-full pointer-events-none" style={{ zIndex: 1 }}>
+            <svg
+              className="absolute inset-0 w-full h-full pointer-events-none"
+              style={{ zIndex: 1 }}
+            >
               <defs>
                 <linearGradient id="aiConnectionShimmer" x1="0%" y1="0%" x2="100%" y2="0%">
                   <stop offset="0%" stopColor="transparent" />
@@ -1010,6 +1015,7 @@ export default function AnimatedDiagramCharts() {
                   <g key={connectionKey}>
                     {/* Base path with gradient */}
                     <path
+                      id={`path-${connectionKey}`}
                       d={path}
                       stroke={isActive ? "url(#bezierFlowGradient)" : "#71717a"}
                       strokeWidth={isActive ? "2.5" : "1.5"}
@@ -1047,13 +1053,19 @@ export default function AnimatedDiagramCharts() {
                           opacity="0.6"
                         />
                         <circle r="2" fill="#3b82f6" opacity="0.7">
-                          <animateMotion dur="1.5s" repeatCount="indefinite" path={path} />
+                          <animateMotion dur="1.5s" repeatCount="indefinite">
+                            <mpath href={`#path-${connectionKey}`} />
+                          </animateMotion>
                         </circle>
                         <circle r="1.5" fill="#ffffff" opacity="0.9">
-                          <animateMotion dur="1.5s" repeatCount="indefinite" path={path} begin="0.3s" />
+                          <animateMotion dur="1.5s" repeatCount="indefinite" begin="0.3s">
+                            <mpath href={`#path-${connectionKey}`} />
+                          </animateMotion>
                         </circle>
                         <circle r="1" fill="#06d6a0" opacity="0.6">
-                          <animateMotion dur="1.5s" repeatCount="indefinite" path={path} begin="0.6s" />
+                          <animateMotion dur="1.5s" repeatCount="indefinite" begin="0.6s">
+                            <mpath href={`#path-${connectionKey}`} />
+                          </animateMotion>
                         </circle>
                       </>
                     )}
