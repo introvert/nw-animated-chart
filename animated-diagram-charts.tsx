@@ -491,8 +491,10 @@ const tooltipExamples = [
     status: "processing" as const,
   },
   {
-    content: "organic traffic +142%",
+    content: "organic traffic",
     subContent: "target achieved",
+    newPosition: "+142%",
+    change: "up" as const,
     status: "complete" as const,
     hasTargetIcon: true,
   },
