@@ -1181,40 +1181,37 @@ export default function AnimatedDiagramCharts() {
 
                   {/* Animated Tooltip for Search Engines */}
                   {isSearchEngine && tooltip && (
-                    <div className="absolute left-24 top-0 z-30 animate-slideInRight" style={{ minWidth: "220px" }}>
+                    <div className="absolute left-24 top-0 z-30 animate-tooltipSlideIn" style={{ minWidth: "220px" }}>
                       <div
-                        className={`bg-zinc-900 border rounded-lg p-3 shadow-lg ${
+                        className={`bg-zinc-900 border rounded-lg p-4 shadow-xl animate-tooltipPulse ${
                           tooltip.status === "analyzing"
-                            ? "border-blue-400"
+                            ? "border-blue-400 shadow-blue-400/30"
                             : tooltip.status === "processing"
-                              ? "border-purple-400"
-                              : "border-zinc-700"
+                              ? "border-purple-400 shadow-purple-400/30"
+                              : "border-green-400 shadow-green-400/30"
                         }`}
+                        style={{
+                          backdropFilter: 'blur(12px)',
+                          backgroundColor: 'rgba(24, 24, 27, 0.98)',
+                        }}
                       >
-                        <div className="flex items-center gap-2 mb-2">
-                          <div
-                            className={`w-2 h-2 rounded-full animate-pulse ${
-                              tooltip.status === "analyzing"
-                                ? "bg-blue-400"
-                                : tooltip.status === "processing"
-                                  ? "bg-purple-400"
-                                  : "bg-green-400"
-                            }`}
-                          />
-                          <div className="w-4 h-4">{node.icon}</div>
-                        </div>
-                        <div className="text-white text-sm font-medium mb-1">{tooltip.content}</div>
-                        <div className="flex items-center gap-1">
+                        <div className="text-white text-sm font-medium mb-2 animate-fadeIn">{tooltip.content}</div>
+                        <div className="flex items-center gap-2">
                           {tooltip.status === "complete" && tooltip.newPosition ? (
-                            <>
-                              <span className="text-xs text-white">{tooltip.subContent}</span>
-                              {tooltip.change === "up" && <UpArrowIcon />}
-                              {tooltip.change === "down" && <DownArrowIcon />}
-                              <span className="text-xs text-green-400 font-medium">{tooltip.newPosition}</span>
-                            </>
+                            <div className="flex items-center gap-2 animate-fadeIn">
+                              <span className="text-xs text-zinc-300">{tooltip.subContent}</span>
+                              <div className="flex items-center gap-1">
+                                <span className={`text-xs font-bold ${
+                                  tooltip.change === "up" ? "text-green-400" : "text-red-400"
+                                }`}>
+                                  {tooltip.change === "up" ? "↗" : "↘"}
+                                </span>
+                                <span className="text-xs text-green-400 font-medium">{tooltip.newPosition}</span>
+                              </div>
+                            </div>
                           ) : (
                             <div
-                              className={`text-xs ${
+                              className={`text-xs animate-fadeIn ${
                                 tooltip.status === "analyzing"
                                   ? "text-blue-300"
                                   : tooltip.status === "processing"
@@ -1223,8 +1220,8 @@ export default function AnimatedDiagramCharts() {
                               }`}
                             >
                               {tooltip.subContent}
-                              {tooltip.status === "analyzing" && <span className="animate-pulse">...</span>}
-                              {tooltip.status === "processing" && <span className="animate-pulse">...</span>}
+                              {tooltip.status === "analyzing" && <span className="animate-pulse ml-1">...</span>}
+                              {tooltip.status === "processing" && <span className="animate-pulse ml-1">...</span>}
                             </div>
                           )}
                         </div>

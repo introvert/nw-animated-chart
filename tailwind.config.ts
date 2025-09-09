@@ -257,6 +257,28 @@ const config: Config = {
   					boxShadow: '0 0 0 0 rgba(255, 255, 255, 0)',
   					filter: 'blur(1px)'
   				}
+  			},
+  			'tooltipSlideIn': {
+  				'0%': {
+  					opacity: '0',
+  					transform: 'translateX(-10px) scale(0.95)',
+  					filter: 'blur(2px)'
+  				},
+  				'100%': {
+  					opacity: '1',
+  					transform: 'translateX(0px) scale(1)',
+  					filter: 'blur(0px)'
+  				}
+  			},
+  			'tooltipPulse': {
+  				'0%, 100%': {
+  					transform: 'scale(1)',
+  					boxShadow: '0 4px 20px rgba(0, 0, 0, 0.1)'
+  				},
+  				'50%': {
+  					transform: 'scale(1.02)',
+  					boxShadow: '0 8px 30px rgba(0, 0, 0, 0.15)'
+  				}
   			}
   		},
   		animation: {
@@ -284,6 +306,8 @@ const config: Config = {
   			'borderPulse': 'borderPulse 2s ease-in-out infinite',
   			'nodeActive': 'nodeActive 0.3s ease-out forwards',
   			'nodeFadeOut': 'nodeFadeOut 1s ease-out forwards',
+  			'tooltipSlideIn': 'tooltipSlideIn 0.4s ease-out forwards',
+  			'tooltipPulse': 'tooltipPulse 3s ease-in-out infinite',
   			'gentleFloat': 'gentleFloat 2.5s ease-in-out infinite'
   		}
   	}
