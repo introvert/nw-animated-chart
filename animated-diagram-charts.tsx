@@ -501,6 +501,10 @@ export default function AnimatedDiagramCharts() {
   const [aiQueryAnimatedNodes, setAiQueryAnimatedNodes] = useState<Set<string>>(new Set())
   const [typedText, setTypedText] = useState("")
   const [isTyping, setIsTyping] = useState(false)
+  const [showGradient, setShowGradient] = useState(false)
+  const [gradientKey, setGradientKey] = useState(0)
+  const [activeNodes, setActiveNodes] = useState<Set<string>>(new Set())
+  const [fadingNodes, setFadingNodes] = useState<Set<string>>(new Set())
   const [selectedAiProvider, setSelectedAiProvider] = useState<string | null>(null)
   const [selectedSearchEngines, setSelectedSearchEngines] = useState<string[]>([])
   const [flashingNodes, setFlashingNodes] = useState<Set<string>>(new Set())
@@ -518,33 +522,23 @@ export default function AnimatedDiagramCharts() {
     return () => window.removeEventListener('resize', handleResize)
   }, [])
 
-  // Adjust spacing based on screen width
-  const getResponsiveSpacing = () => {
+  // Memoize responsive spacing to avoid recalculation
+  const responsiveSpacing = useMemo(() => {
     if (screenWidth < 1024) {
-      // Small screens - tighter spacing
-      return {
-        inputToAI: 3.2,
-        inputToSearch: 5.5
-      }
+      return { inputToAI: 3.2, inputToSearch: 5.5 }
     } else if (screenWidth < 1440) {
-      // Medium screens - balanced spacing
-      return {
-        inputToAI: 4.2,
-        inputToSearch: 6.8
-      }
+      return { inputToAI: 4.2, inputToSearch: 6.8 }
     } else {
-      // Large screens - more spacious
-      return {
-        inputToAI: 4.8,
-        inputToSearch: 7.5
-      }
+      return { inputToAI: 4.8, inputToSearch: 7.5 }
     }
-  }
-
-  const responsiveSpacing = getResponsiveSpacing()
+  }, [screenWidth])
 
   // Create responsive nodes based on screen size
   const aiQueryNodes = useMemo(() => createAiQueryNodes(responsiveSpacing), [responsiveSpacing])
+
+  // Define arrays at component level for access in animation events
+  const aiProviders = ["openai", "perplexity", "google-ai"]
+  const searchEngines = ["google-search", "bing", "youtube", "google-maps"]
 
   // Memoize expensive calculations for better performance
   const memoizedNodes = useMemo(() => nodes, [])
@@ -574,8 +568,6 @@ export default function AnimatedDiagramCharts() {
     ]
 
     let currentQuestionIndex = 0
-    const aiProviders = ["openai", "perplexity", "google-ai"]
-    const searchEngines = ["google-search", "bing", "youtube", "google-maps"]
 
     // Show all AI nodes immediately
     const allAiNodes = aiQueryNodes.map((node) => node.id)
@@ -587,41 +579,45 @@ export default function AnimatedDiagramCharts() {
       // SMOOTH APPROACH: Consistent, smooth typing animation
       setIsTyping(true)
       setTypedText("") // Clear previous text
+      setShowGradient(false) // Reset gradient state
+      setGradientKey(prev => prev + 1) // Force new element creation
       let currentIndex = 0
       let lastTime = 0
-      const targetSpeed = 60 // Characters per second for smooth, slightly slower typing
+      const targetSpeed = 120 // Characters per second for fast, smooth typing
 
-      const smoothType = (timestamp) => {
-        if (lastTime === 0) lastTime = timestamp
-
-        const elapsed = timestamp - lastTime
-        const charactersToAdd = Math.floor((elapsed / 1000) * targetSpeed)
-
-        if (charactersToAdd > 0 && currentIndex < currentQuestion.length) {
-          currentIndex = Math.min(currentIndex + charactersToAdd, currentQuestion.length)
-          setTypedText(currentQuestion.slice(0, currentIndex))
-          lastTime = timestamp
-        }
-
+      const smoothType = () => {
         if (currentIndex < currentQuestion.length) {
-          requestAnimationFrame(smoothType)
+          // Fast increment with slight natural variation
+          currentIndex++
+          setTypedText(currentQuestion.slice(0, currentIndex))
+
+          // Add slight variation for natural feel (±20% timing variation)
+          const baseDelay = 1000 / targetSpeed
+          const variation = baseDelay * 0.2 * (Math.random() - 0.5)
+          const delay = Math.max(baseDelay + variation, 5) // Minimum 5ms delay
+
+          setTimeout(smoothType, delay)
         } else {
           setIsTyping(false)
+          setShowGradient(true)
 
           // Move to next question for next cycle
           currentQuestionIndex = (currentQuestionIndex + 1) % questions.length
 
-          // Start the cycling animation after typing is complete
-          const startCycling = () => {
+          // Start cycling after typing completes
+          setTimeout(() => {
             // Clear previous selections and tooltips
             setAiQueryAnimatedConnections(new Set())
             setFlashingNodes(new Set())
             setActiveTooltips(new Map())
+            setActiveNodes(new Set())
+            setFadingNodes(new Set())
 
             // Randomly select one AI provider
             const randomAi = aiProviders[Math.floor(Math.random() * aiProviders.length)]
             setSelectedAiProvider(randomAi)
             setFlashingNodes(new Set([randomAi]))
+            setActiveNodes(new Set([randomAi])) // Keep node active during animation
 
             // Animate connection from user question to selected AI
             setTimeout(() => {
@@ -630,83 +626,78 @@ export default function AnimatedDiagramCharts() {
 
             // Then randomly select 1-3 search engines
             setTimeout(() => {
-              const numSearchEngines = Math.floor(Math.random() * 3) + 1 // 1-3 search engines
+              const numSearchEngines = Math.floor(Math.random() * 3) + 1
               const shuffledSearchEngines = [...searchEngines].sort(() => 0.5 - Math.random())
               const selectedEngines = shuffledSearchEngines.slice(0, numSearchEngines)
 
               setSelectedSearchEngines(selectedEngines)
-
-              // Add selected search engines to flashing nodes
               setFlashingNodes((prev) => new Set([...prev, ...selectedEngines]))
+              setActiveNodes((prev) => new Set([...prev, ...selectedEngines])) // Keep search engines active
 
-              // Animate connections from AI to search engines and show tooltips
+              // Animate connections and show ONE tooltip at a time
               selectedEngines.forEach((engine, index) => {
                 setTimeout(() => {
                   setAiQueryAnimatedConnections((prev) => new Set([...prev, `${randomAi}-${engine}`]))
 
-                  // Show tooltip when data arrives at search engine
-                  setTimeout(() => {
-                    const randomTooltip = tooltipExamples[Math.floor(Math.random() * tooltipExamples.length)]
-                    setActiveTooltips(
-                      (prev) =>
-                        new Map(
-                          prev.set(engine, {
-                            id: engine,
-                            content: randomTooltip.content,
-                            subContent: randomTooltip.subContent,
-                            newPosition: randomTooltip.newPosition,
-                            status: randomTooltip.status,
-                            change: randomTooltip.change,
-                          }),
-                        ),
-                    )
+                  // Only show tooltip for the first selected engine
+                  if (index === 0) {
+                    setTimeout(() => {
+                      const randomTooltip = tooltipExamples[Math.floor(Math.random() * tooltipExamples.length)]
+                      setActiveTooltips(
+                        new Map([[engine, {
+                          id: engine,
+                          content: randomTooltip.content,
+                          subContent: randomTooltip.subContent,
+                          newPosition: randomTooltip.newPosition,
+                          status: randomTooltip.status,
+                          change: randomTooltip.change,
+                        }]])
+                      )
 
-                    // Update tooltip content after a delay to show progression
-                    if (randomTooltip.status === "analyzing" || randomTooltip.status === "processing") {
-                      setTimeout(() => {
-                        const completeTooltip = tooltipExamples.find((t) => t.status === "complete") || tooltipExamples[1]
-                        setActiveTooltips(
-                          (prev) =>
-                            new Map(
-                              prev.set(engine, {
-                                id: engine,
-                                content: completeTooltip.content,
-                                subContent: completeTooltip.subContent,
-                                newPosition: completeTooltip.newPosition,
-                                status: completeTooltip.status,
-                                change: completeTooltip.change,
-                              }),
-                            ),
-                        )
-                      }, 2000)
-                    }
-                  }, 800)
+                      if (randomTooltip.status === "analyzing" || randomTooltip.status === "processing") {
+                        setTimeout(() => {
+                          const completeTooltip = tooltipExamples.find((t) => t.status === "complete") || tooltipExamples[1]
+                          setActiveTooltips(
+                            new Map([[engine, {
+                              id: engine,
+                              content: completeTooltip.content,
+                              subContent: completeTooltip.subContent,
+                              newPosition: completeTooltip.newPosition,
+                              status: completeTooltip.status,
+                              change: completeTooltip.change,
+                            }]])
+                          )
+                        }, 2000)
+                      }
+                    }, 800)
+                  }
                 }, index * 200)
               })
 
-              // Stop flashing after connections are made, but keep connections visible
               setTimeout(() => {
                 setFlashingNodes(new Set())
               }, 2000)
 
-              // Hide tooltips after some time, then start next question cycle
               setTimeout(() => {
-                setActiveTooltips(new Map())
-                // Start next question cycle after a brief pause
+                // Start fade-out animation for all active nodes
+                setFadingNodes(new Set(activeNodes))
+                setActiveNodes(new Set()) // Clear active nodes
+
                 setTimeout(() => {
-                  startTypingCycle()
-                }, 1000)
+                  setActiveTooltips(new Map())
+                  setFadingNodes(new Set()) // Clear fading nodes
+                  setTimeout(() => {
+                    startTypingCycle()
+                  }, 1000)
+                }, 1000) // Wait for fade-out to complete
               }, 4000)
             }, 1000)
-          }
-
-          // Start first cycle
-          setTimeout(startCycling, 500)
+          }, 500)
         }
       }
 
       // Start the smooth typing animation
-      requestAnimationFrame(smoothType)
+      smoothType()
     }
 
     // Start the first question cycle
@@ -1120,7 +1111,7 @@ export default function AnimatedDiagramCharts() {
                 <div
                   key={node.id}
                   className={`absolute smooth-transition cursor-pointer node-container gpu-accelerated opacity-100 translate-y-0 ${
-                    isUserQuestion ? "z-50" : hoveredNode === node.id ? "z-40 scale-105" : "z-20"
+                    isUserQuestion ? "z-50" : hoveredNode === node.id ? "z-40" : "z-20"
                   }`}
                   style={{
                     left: node.x,
@@ -1134,7 +1125,11 @@ export default function AnimatedDiagramCharts() {
                     // Special styling for user question with typed text - highest z-index
                     <div className="relative">{/* Removed icon from here */}
                       <div
-                        className={`w-80 h-12 rounded-lg bg-zinc-900 border border-zinc-700 flex items-center justify-start px-4 text-white transform transition-all duration-300 ease-out hover:border-white hover:shadow-lg hover:shadow-white/20 ${hoveredNode === node.id ? "animate-nodeGlow border-white" : ""}`}
+                        className={`w-80 h-12 rounded-lg bg-zinc-900 border transition-all duration-300 ease-out flex items-center justify-start px-4 text-white ${
+                          hoveredNode === node.id
+                            ? "animate-borderGlow"
+                            : "border-zinc-700 hover:animate-borderGlow"
+                        }`}
                         style={{
                           backdropFilter: 'blur(8px)',
                           backgroundColor: 'rgba(24, 24, 27, 0.95)',
@@ -1142,14 +1137,19 @@ export default function AnimatedDiagramCharts() {
                       >
                         <span className="text-sm font-mono text-left">
                           <span
-                            className="animate-smoothGradientText"
-                            style={{
-                              backgroundImage: 'linear-gradient(90deg, #9ca3af 0%, #ffffff 30%, #ffffff 70%, #9ca3af 100%)',
-                              backgroundSize: '200% 100%',
-                              backgroundClip: 'text',
+                            key={`gradient-${gradientKey}`}
+                            className={`${showGradient ? 'animate-gradientSweepOnce bg-clip-text text-transparent' : 'text-white'}`}
+                            style={showGradient ? {
+                              backgroundImage: 'linear-gradient(90deg, transparent 0%, #9ca3af 20%, #ffffff 40%, #ffffff 60%, #9ca3af 80%, transparent 100%)',
+                              backgroundSize: '300% 100%',
                               WebkitBackgroundClip: 'text',
-                              color: 'transparent',
                               WebkitTextFillColor: 'transparent'
+                            } : {}}
+                            onAnimationEnd={() => {
+                              // Smooth transition: let the animation fade to white naturally
+                              setTimeout(() => {
+                                setShowGradient(false)
+                              }, 300) // Small delay for smooth visual transition
                             }}
                           >
                             {typedText}
@@ -1161,14 +1161,14 @@ export default function AnimatedDiagramCharts() {
                   ) : (
                     // Regular node styling for AI providers and search engines - smaller size
                     <div
-                      className={`w-12 h-12 rounded-lg bg-zinc-900 border flex items-center justify-center text-white transform transition-all duration-300 ease-out hover:shadow-lg ${
-                        isFlashing
-                          ? "border-white shadow-white/30 animate-nodeGlow"
-                          : isSelected
-                            ? "border-green-400 shadow-green-400/20"
+                      className={`w-12 h-12 rounded-lg bg-zinc-900 border flex items-center justify-center text-white ${
+                        fadingNodes.has(node.id)
+                          ? "animate-nodeFadeOut"
+                          : activeNodes.has(node.id) || isFlashing
+                            ? "animate-nodeActive"
                             : hoveredNode === node.id
-                              ? "border-white shadow-white/30 animate-nodeGlow"
-                              : "border-zinc-700 hover:border-white hover:shadow-white/20"
+                              ? "animate-borderGlow"
+                              : "border-zinc-700 hover:animate-borderGlow transition-all duration-300 ease-out"
                       }`}
                       style={{
                         animationDelay: `${index * 0.1}s`,
@@ -1277,13 +1277,7 @@ export default function AnimatedDiagramCharts() {
 
                   {!isUserQuestion && (
                     <div
-                      className={`absolute -top-2 -right-2 w-4 h-4 bg-zinc-900 border rounded-full flex items-center justify-center ${
-                        isFlashing
-                          ? "border-white animate-badgeShimmer"
-                          : isSelected
-                            ? "border-green-400"
-                            : "border-zinc-700 animate-badgeShimmer"
-                      }`}
+                      className={`absolute -top-2 -right-2 w-4 h-4 bg-zinc-900 border border-zinc-700 rounded-full flex items-center justify-center animate-badgeShimmer`}
                     >
                       <span
                         className={`text-xs ${
@@ -1456,7 +1450,11 @@ export default function AnimatedDiagramCharts() {
                   onMouseLeave={() => handleNodeHover(null)}
                 >
                   <div
-                    className={`w-16 h-16 rounded-lg bg-zinc-900 border border-zinc-700 flex items-center justify-center text-white transform transition-all duration-300 ease-out hover:border-white hover:shadow-lg hover:shadow-white/20 ${hoveredNode === node.id ? "animate-nodeGlow border-white" : ""}`}
+                    className={`w-16 h-16 rounded-lg bg-zinc-900 border transition-all duration-300 ease-out flex items-center justify-center text-white ${
+                      hoveredNode === node.id
+                        ? "animate-borderGlow"
+                        : "border-zinc-700 hover:animate-borderGlow"
+                    }`}
                     style={{
                       animationDelay: `${2.8 + index * 0.12}s`,
                       willChange: 'transform, opacity',
@@ -1638,7 +1636,11 @@ export default function AnimatedDiagramCharts() {
                   onMouseLeave={() => handleNodeHover(null)}
                 >
                   <div
-                    className={`w-16 h-16 rounded-lg bg-zinc-900 border border-zinc-700 flex items-center justify-center text-white transform transition-all duration-300 ease-out hover:border-white hover:shadow-lg hover:shadow-white/20 ${hoveredNode === node.id ? "animate-nodeGlow border-white" : ""}`}
+                    className={`w-16 h-16 rounded-lg bg-zinc-900 border transition-all duration-300 ease-out flex items-center justify-center text-white ${
+                      hoveredNode === node.id
+                        ? "animate-borderGlow"
+                        : "border-zinc-700 hover:animate-borderGlow"
+                    }`}
                     style={{
                       animationDelay: `${index * 0.15}s`,
                       willChange: 'transform, opacity',

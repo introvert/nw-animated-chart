@@ -203,14 +203,59 @@ const config: Config = {
   				}
   			},
   			'smoothGradientText': {
+  				'0%': { backgroundPosition: '-100% 50%' },
+  				'100%': { backgroundPosition: '100% 50%' }
+  			},
+  			'gradientSweepOnce': {
+  				'0%': { backgroundPosition: '-100% 50%' },
+  				'70%': { backgroundPosition: '100% 50%' },
+  				'100%': {
+  					backgroundPosition: '200% 50%',
+  					backgroundImage: 'linear-gradient(90deg, transparent 0%, transparent 20%, #ffffff 40%, #ffffff 60%, transparent 80%, transparent 100%)'
+  				}
+  			},
+  			'borderGlow': {
   				'0%': {
-  					backgroundPosition: '0% 50%'
-  				},
-  				'50%': {
-  					backgroundPosition: '100% 50%'
+  					borderColor: 'rgb(113 113 122)', // zinc-500
+  					boxShadow: '0 0 0 0 rgba(255, 255, 255, 0)'
   				},
   				'100%': {
-  					backgroundPosition: '200% 50%'
+  					borderColor: 'rgb(255 255 255)', // white
+  					boxShadow: '0 0 20px 2px rgba(255, 255, 255, 0.3)'
+  				}
+  			},
+  			'borderPulse': {
+  				'0%, 100%': {
+  					borderColor: 'rgb(255 255 255)',
+  					boxShadow: '0 0 20px 2px rgba(255, 255, 255, 0.3)'
+  				},
+  				'50%': {
+  					borderColor: 'rgb(255 255 255)',
+  					boxShadow: '0 0 30px 4px rgba(255, 255, 255, 0.5)'
+  				}
+  			},
+  			'nodeActive': {
+  				'0%': {
+  					borderColor: 'rgb(255 255 255)',
+  					boxShadow: '0 0 25px 3px rgba(255, 255, 255, 0.4)',
+  					filter: 'blur(0px)'
+  				},
+  				'100%': {
+  					borderColor: 'rgb(255 255 255)',
+  					boxShadow: '0 0 25px 3px rgba(255, 255, 255, 0.4)',
+  					filter: 'blur(0px)'
+  				}
+  			},
+  			'nodeFadeOut': {
+  				'0%': {
+  					borderColor: 'rgb(255 255 255)',
+  					boxShadow: '0 0 25px 3px rgba(255, 255, 255, 0.4)',
+  					filter: 'blur(0px)'
+  				},
+  				'100%': {
+  					borderColor: 'rgb(113 113 122)',
+  					boxShadow: '0 0 0 0 rgba(255, 255, 255, 0)',
+  					filter: 'blur(1px)'
   				}
   			}
   		},
@@ -230,10 +275,15 @@ const config: Config = {
   			'activeIndicator': 'activeIndicator 0.8s ease-in-out infinite',
   			'slideInRight': 'slideInRight 0.2s cubic-bezier(0.25, 0.46, 0.45, 0.94)',
   			'progressBar': 'progressBar 1.2s ease-out',
-  			'typingCursor': 'typingCursor 0.8s ease-in-out infinite',
+  			'typingCursor': 'typingCursor 0.6s ease-in-out infinite',
   			'fadeIn': 'fadeIn 0.1s ease-out',
   			'gradientText': 'gradientText 3s ease-in-out infinite',
-  			'smoothGradientText': 'smoothGradientText 4s ease-in-out infinite',
+  			'smoothGradientText': 'smoothGradientText 3s ease-in-out infinite',
+  			'gradientSweepOnce': 'gradientSweepOnce 2s ease-out forwards',
+  			'borderGlow': 'borderGlow 0.3s ease-out forwards',
+  			'borderPulse': 'borderPulse 2s ease-in-out infinite',
+  			'nodeActive': 'nodeActive 0.3s ease-out forwards',
+  			'nodeFadeOut': 'nodeFadeOut 1s ease-out forwards',
   			'gentleFloat': 'gentleFloat 2.5s ease-in-out infinite'
   		}
   	}
