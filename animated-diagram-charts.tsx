@@ -1,7 +1,7 @@
 "use client"
 
 import type React from "react"
-import { useEffect, useState } from "react"
+import { useEffect, useState, useCallback, useMemo } from "react"
 import {
   BarChart3,
   PieChart,
@@ -95,14 +95,15 @@ const GoogleMapsLogo = () => (
 
 // Grid-based layout with consistent spacing
 const GRID_SIZE = 120 // Reduced for closer spacing
-const START_X = 80
-const START_Y = 60
+const START_X = 400 // Moved further right to avoid input field overlap
+const INPUT_X = 80 // Separate position for input field
+const START_Y = 30 // Moved higher in the container
 
 // AI Query Flow nodes - closer and evenly aligned
 const aiQueryNodes: Node[] = [
   {
     id: "user-question",
-    x: START_X,
+    x: INPUT_X + GRID_SIZE * 0.5, // More to the left
     y: START_Y + GRID_SIZE * 1.5,
     title: "User Question",
     icon: <MessageSquare className="w-4 h-4" />,
@@ -111,8 +112,8 @@ const aiQueryNodes: Node[] = [
   },
   {
     id: "openai",
-    x: START_X + GRID_SIZE * 2.5,
-    y: START_Y + GRID_SIZE * 0.5,
+    x: INPUT_X + GRID_SIZE * 3.5,
+    y: START_Y + GRID_SIZE * 0.8,
     title: "OpenAI",
     icon: <Brain className="w-4 h-4" />,
     level: 1,
@@ -120,7 +121,7 @@ const aiQueryNodes: Node[] = [
   },
   {
     id: "perplexity",
-    x: START_X + GRID_SIZE * 2.5,
+    x: INPUT_X + GRID_SIZE * 3.5,
     y: START_Y + GRID_SIZE * 1.5,
     title: "Perplexity",
     icon: <Zap className="w-4 h-4" />,
@@ -129,8 +130,8 @@ const aiQueryNodes: Node[] = [
   },
   {
     id: "google-ai",
-    x: START_X + GRID_SIZE * 2.5,
-    y: START_Y + GRID_SIZE * 2.5,
+    x: INPUT_X + GRID_SIZE * 3.5,
+    y: START_Y + GRID_SIZE * 2.2,
     title: "Google AI",
     icon: <Bot className="w-4 h-4" />,
     level: 1,
@@ -138,8 +139,8 @@ const aiQueryNodes: Node[] = [
   },
   {
     id: "google-search",
-    x: START_X + GRID_SIZE * 4.5,
-    y: START_Y + GRID_SIZE * 0.5,
+    x: INPUT_X + GRID_SIZE * 6,
+    y: START_Y + GRID_SIZE * 0.6,
     title: "Google",
     icon: <GoogleLogo />,
     level: 2,
@@ -147,8 +148,8 @@ const aiQueryNodes: Node[] = [
   },
   {
     id: "bing",
-    x: START_X + GRID_SIZE * 4.5,
-    y: START_Y + GRID_SIZE * 1,
+    x: INPUT_X + GRID_SIZE * 6,
+    y: START_Y + GRID_SIZE * 1.1,
     title: "Bing",
     icon: <BingLogo />,
     level: 2,
@@ -156,8 +157,8 @@ const aiQueryNodes: Node[] = [
   },
   {
     id: "yahoo",
-    x: START_X + GRID_SIZE * 4.5,
-    y: START_Y + GRID_SIZE * 2,
+    x: INPUT_X + GRID_SIZE * 6,
+    y: START_Y + GRID_SIZE * 1.6,
     title: "Yahoo",
     icon: <YahooLogo />,
     level: 2,
@@ -165,8 +166,8 @@ const aiQueryNodes: Node[] = [
   },
   {
     id: "google-maps",
-    x: START_X + GRID_SIZE * 4.5,
-    y: START_Y + GRID_SIZE * 2.5,
+    x: INPUT_X + GRID_SIZE * 6,
+    y: START_Y + GRID_SIZE * 2.1,
     title: "Google Maps",
     icon: <GoogleMapsLogo />,
     level: 2,
@@ -473,6 +474,22 @@ export default function AnimatedDiagramCharts() {
   const [cycleCount, setCycleCount] = useState(0)
   const [activeTooltips, setActiveTooltips] = useState<Map<string, TooltipData>>(new Map())
 
+  // Memoize expensive calculations for better performance
+  const memoizedNodes = useMemo(() => nodes, [])
+  const memoizedConnections = useMemo(() => connections, [])
+  const memoizedCoreProcessNodes = useMemo(() => coreProcessNodes, [])
+  const memoizedAiQueryNodes = useMemo(() => aiQueryNodes, [])
+
+  // Optimized hover handlers to prevent unnecessary re-renders
+  const handleNodeHover = useCallback((nodeId: string | null) => {
+    setHoveredNode(nodeId)
+  }, [])
+
+  // Throttled animation state updates
+  const updateAnimatedNodes = useCallback((nodeId: string, setter: React.Dispatch<React.SetStateAction<Set<string>>>) => {
+    setter((prev) => new Set([...prev, nodeId]))
+  }, [])
+
   useEffect(() => {
     const fullText = "What is the suitable tool for CRM in Finland?"
     const aiProviders = ["openai", "perplexity", "google-ai"]
@@ -577,11 +594,11 @@ export default function AnimatedDiagramCharts() {
         // Start first cycle
         setTimeout(startCycling, 500)
 
-        // Set up cycling interval
+        // Set up cycling interval - faster cycles
         const cyclingInterval = setInterval(() => {
           setCycleCount((prev) => prev + 1)
           startCycling()
-        }, 8000) // New cycle every 8 seconds (increased to accommodate tooltips)
+        }, 5000) // New cycle every 5 seconds for faster animation
 
         // Cleanup interval on unmount
         return () => clearInterval(cyclingInterval)
@@ -589,40 +606,40 @@ export default function AnimatedDiagramCharts() {
     }, 100)
 
     // Continue with other sections...
-    // Animate nodes first
+    // Animate nodes first with faster, smoother timing
     nodes.forEach((node, index) => {
       setTimeout(() => {
         setAnimatedNodes((prev) => new Set([...prev, node.id]))
-      }, index * 200)
+      }, index * 80) // Reduced from 150ms to 80ms for much faster flow
     })
 
-    // Then animate connections
+    // Then animate connections with faster timing
     connections.forEach((connection, index) => {
       setTimeout(
         () => {
           setAnimatedConnections((prev) => new Set([...prev, `${connection.from}-${connection.to}`]))
         },
-        (connection.delay + 1) * 1000,
+        (connection.delay + 0.5) * 1000, // Reduced delay for faster flow
       )
     })
 
-    // Animate Core Process nodes after main diagram
+    // Animate Core Process nodes after main diagram with faster timing
     coreProcessNodes.forEach((node, index) => {
       setTimeout(
         () => {
           setCoreProcessAnimatedNodes((prev) => new Set([...prev, node.id]))
         },
-        3000 + index * 200,
+        1500 + index * 60, // Much faster: reduced delay and interval
       )
     })
 
-    // Animate Core Process connections
+    // Animate Core Process connections with faster timing
     coreProcessConnections.forEach((connection, index) => {
       setTimeout(
         () => {
           setCoreProcessAnimatedConnections((prev) => new Set([...prev, `${connection.from}-${connection.to}`]))
         },
-        4000 + (connection.delay + 1) * 1000,
+        2000 + (connection.delay + 0.3) * 1000, // Faster connections
       )
     })
 
@@ -695,6 +712,27 @@ export default function AnimatedDiagramCharts() {
     return `M ${fromX} ${fromY} L ${midX} ${fromY} L ${midX} ${toY} L ${toX} ${toY}`
   }
 
+  // Calculate smooth Bézier curve path between two nodes
+  const calculateBezierPath = (fromNode: Node, toNode: Node) => {
+    const fromX = fromNode.x + (fromNode.id === "user-question" ? 160 : 24)
+    const fromY = fromNode.y + 24
+    const toX = toNode.x + 24
+    const toY = toNode.y + 24
+
+    // Calculate control points for smooth curve
+    const deltaX = toX - fromX
+    const deltaY = toY - fromY
+
+    // Control points create a natural curve
+    const cp1X = fromX + deltaX * 0.5
+    const cp1Y = fromY
+    const cp2X = fromX + deltaX * 0.5
+    const cp2Y = toY
+
+    // Create smooth cubic Bézier curve
+    return `M ${fromX} ${fromY} C ${cp1X} ${cp1Y}, ${cp2X} ${cp2Y}, ${toX} ${toY}`
+  }
+
   // Generate dynamic connections based on selected AI and search engines
   const getDynamicAiConnections = () => {
     const connections: Connection[] = []
@@ -711,8 +749,8 @@ export default function AnimatedDiagramCharts() {
   }
 
   return (
-    <div className="w-full min-h-screen bg-black p-8 overflow-hidden">
-      <div className="max-w-7xl mx-auto space-y-12">
+    <div className="w-full min-h-screen bg-black p-8 overflow-hidden animate-optimized">
+      <div className="max-w-7xl mx-auto space-y-12 gpu-accelerated">
         {/* AI Query Flow Section */}
         <div>
           <div className="text-center mb-8">
@@ -725,7 +763,7 @@ export default function AnimatedDiagramCharts() {
             </div>
           </div>
 
-          <div className="relative w-full h-[500px] bg-zinc-950 rounded-xl border border-zinc-800 overflow-hidden">
+          <div className="relative w-full h-[500px] bg-zinc-950 rounded-xl border border-zinc-800 overflow-hidden gpu-accelerated">
             {/* Grid background for reference */}
             <svg className="absolute inset-0 w-full h-full pointer-events-none opacity-5" style={{ zIndex: 0 }}>
               <defs>
@@ -760,15 +798,66 @@ export default function AnimatedDiagramCharts() {
               <defs>
                 <linearGradient id="aiConnectionShimmer" x1="0%" y1="0%" x2="100%" y2="0%">
                   <stop offset="0%" stopColor="transparent" />
-                  <stop offset="40%" stopColor="transparent" />
-                  <stop offset="50%" stopColor="#ffffff" stopOpacity="0.8" />
-                  <stop offset="60%" stopColor="transparent" />
+                  <stop offset="30%" stopColor="transparent" />
+                  <stop offset="40%" stopColor="#ffffff" stopOpacity="0.3" />
+                  <stop offset="50%" stopColor="#ffffff" stopOpacity="0.9" />
+                  <stop offset="60%" stopColor="#ffffff" stopOpacity="0.3" />
+                  <stop offset="70%" stopColor="transparent" />
                   <stop offset="100%" stopColor="transparent" />
                   <animateTransform
                     attributeName="gradientTransform"
                     type="translate"
-                    values="-200 0;200 0;-200 0"
-                    dur="3s"
+                    values="-300 0;300 0;-300 0"
+                    dur="1.5s"
+                    repeatCount="indefinite"
+                  />
+                </linearGradient>
+
+                <linearGradient id="aiConnectionFlow" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stopColor="#3b82f6" stopOpacity="0" />
+                  <stop offset="20%" stopColor="#3b82f6" stopOpacity="0.4" />
+                  <stop offset="50%" stopColor="#ffffff" stopOpacity="0.8" />
+                  <stop offset="80%" stopColor="#06d6a0" stopOpacity="0.4" />
+                  <stop offset="100%" stopColor="#06d6a0" stopOpacity="0" />
+                  <animateTransform
+                    attributeName="gradientTransform"
+                    type="translate"
+                    values="-400 0;400 0;-400 0"
+                    dur="1.8s"
+                    repeatCount="indefinite"
+                  />
+                </linearGradient>
+
+                {/* Enhanced Bézier curve gradients */}
+                <linearGradient id="bezierFlowGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stopColor="#3b82f6" stopOpacity="0">
+                    <animate attributeName="stop-opacity" values="0;0.8;0" dur="2s" repeatCount="indefinite" />
+                  </stop>
+                  <stop offset="25%" stopColor="#8b5cf6" stopOpacity="0">
+                    <animate attributeName="stop-opacity" values="0;0.6;0" dur="2s" begin="0.3s" repeatCount="indefinite" />
+                  </stop>
+                  <stop offset="50%" stopColor="#ffffff" stopOpacity="0">
+                    <animate attributeName="stop-opacity" values="0;1;0" dur="2s" begin="0.6s" repeatCount="indefinite" />
+                  </stop>
+                  <stop offset="75%" stopColor="#06d6a0" stopOpacity="0">
+                    <animate attributeName="stop-opacity" values="0;0.6;0" dur="2s" begin="0.9s" repeatCount="indefinite" />
+                  </stop>
+                  <stop offset="100%" stopColor="#f59e0b" stopOpacity="0">
+                    <animate attributeName="stop-opacity" values="0;0.8;0" dur="2s" begin="1.2s" repeatCount="indefinite" />
+                  </stop>
+                </linearGradient>
+
+                <linearGradient id="bezierShimmerGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stopColor="transparent" />
+                  <stop offset="20%" stopColor="#3b82f6" stopOpacity="0.2" />
+                  <stop offset="40%" stopColor="#ffffff" stopOpacity="0.8" />
+                  <stop offset="60%" stopColor="#06d6a0" stopOpacity="0.2" />
+                  <stop offset="100%" stopColor="transparent" />
+                  <animateTransform
+                    attributeName="gradientTransform"
+                    type="translate"
+                    values="-500 0;500 0;-500 0"
+                    dur="1.2s"
                     repeatCount="indefinite"
                   />
                 </linearGradient>
@@ -796,37 +885,57 @@ export default function AnimatedDiagramCharts() {
                 const userNode = getAiQueryNodeById("user-question")
                 if (!userNode) return null
 
-                const path = calculateOrthogonalPath(userNode, aiNode)
+                const path = calculateBezierPath(userNode, aiNode)
                 const connectionKey = `user-question-${aiNode.id}`
                 const isActive = aiQueryAnimatedConnections.has(connectionKey)
 
                 return (
                   <g key={connectionKey}>
+                    {/* Base path with gradient */}
                     <path
                       d={path}
-                      stroke={isActive ? "#ffffff" : "#71717a"}
-                      strokeWidth="1"
+                      stroke={isActive ? "url(#bezierFlowGradient)" : "#71717a"}
+                      strokeWidth={isActive ? "2.5" : "1"}
                       fill="none"
                       markerEnd={isActive ? "url(#aiArrowhead)" : "url(#aiArrowheadDim)"}
                       filter={isActive ? "url(#aiConnectionGlow)" : "none"}
                       opacity={isActive ? 1 : 0.3}
-                      className={`transition-all duration-500 ease-out`}
+                      className={`transition-all duration-300 ease-out`}
                     />
+                    {/* Shimmer overlay for active connections */}
+                    {isActive && (
+                      <path
+                        d={path}
+                        stroke="url(#bezierShimmerGradient)"
+                        strokeWidth="1.5"
+                        fill="none"
+                        opacity="0.8"
+                      />
+                    )}
                     {isActive && (
                       <>
+                        <path
+                          d={path}
+                          stroke="url(#aiConnectionFlow)"
+                          strokeWidth="2"
+                          fill="none"
+                          opacity="0.8"
+                        />
                         <path
                           d={path}
                           stroke="url(#aiConnectionShimmer)"
                           strokeWidth="1"
                           fill="none"
                           opacity="0.6"
-                          className="animate-connectionFlow"
                         />
-                        <circle r="2" fill="#ffffff" opacity="0.9" className="animate-pulse">
-                          <animateMotion dur="4s" repeatCount="indefinite" path={path} />
+                        <circle r="2" fill="#3b82f6" opacity="0.7">
+                          <animateMotion dur="1.5s" repeatCount="indefinite" path={path} />
                         </circle>
-                        <circle r="1.5" fill="#ffffff" opacity="0.6">
-                          <animateMotion dur="4s" repeatCount="indefinite" path={path} begin="1s" />
+                        <circle r="1.5" fill="#ffffff" opacity="0.9">
+                          <animateMotion dur="1.5s" repeatCount="indefinite" path={path} begin="0.3s" />
+                        </circle>
+                        <circle r="1" fill="#06d6a0" opacity="0.6">
+                          <animateMotion dur="1.5s" repeatCount="indefinite" path={path} begin="0.6s" />
                         </circle>
                       </>
                     )}
@@ -841,22 +950,33 @@ export default function AnimatedDiagramCharts() {
                   return aiQueryNodes
                     .filter((node) => node.level === 2)
                     .map((searchNode) => {
-                      const path = calculateOrthogonalPath(aiNode, searchNode)
+                      const path = calculateBezierPath(aiNode, searchNode)
                       const connectionKey = `${aiNode.id}-${searchNode.id}`
                       const isActive = aiQueryAnimatedConnections.has(connectionKey)
 
                       return (
                         <g key={connectionKey}>
+                          {/* Base Bézier path with gradient */}
                           <path
                             d={path}
-                            stroke={isActive ? "#ffffff" : "#71717a"}
-                            strokeWidth="1"
+                            stroke={isActive ? "url(#bezierFlowGradient)" : "#71717a"}
+                            strokeWidth={isActive ? "2.5" : "1"}
                             fill="none"
                             markerEnd={isActive ? "url(#aiArrowhead)" : "url(#aiArrowheadDim)"}
                             filter={isActive ? "url(#aiConnectionGlow)" : "none"}
                             opacity={isActive ? 1 : 0.2}
-                            className={`transition-all duration-500 ease-out`}
+                            className={`transition-all duration-300 ease-out`}
                           />
+                          {/* Shimmer overlay */}
+                          {isActive && (
+                            <path
+                              d={path}
+                              stroke="url(#bezierShimmerGradient)"
+                              strokeWidth="1.5"
+                              fill="none"
+                              opacity="0.8"
+                            />
+                          )}
                           {isActive && (
                             <>
                               <path
@@ -893,23 +1013,28 @@ export default function AnimatedDiagramCharts() {
               return (
                 <div
                   key={node.id}
-                  className={`absolute transition-all duration-700 ease-out cursor-pointer ${
-                    hoveredNode === node.id ? "scale-110 z-20" : "z-10"
+                  className={`absolute smooth-transition cursor-pointer node-container gpu-accelerated ${
+                    isUserQuestion ? "z-50" : hoveredNode === node.id ? "z-40 scale-105" : "z-20"
                   } ${isAnimated ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"}`}
                   style={{
                     left: node.x,
                     top: node.y,
+                    willChange: 'transform, opacity',
                   }}
-                  onMouseEnter={() => setHoveredNode(node.id)}
-                  onMouseLeave={() => setHoveredNode(null)}
+                  onMouseEnter={() => handleNodeHover(node.id)}
+                  onMouseLeave={() => handleNodeHover(null)}
                 >
                   {isUserQuestion ? (
-                    // Special styling for user question with typed text
+                    // Special styling for user question with typed text - highest z-index
                     <div className="relative">
                       <div
-                        className={`w-80 h-12 rounded-lg bg-zinc-900 border border-zinc-700 flex items-center justify-start px-4 text-white transform transition-all duration-500 ease-out hover:border-white hover:shadow-lg hover:shadow-white/20 ${
-                          isAnimated ? "animate-nodeShimmer" : ""
-                        } ${hoveredNode === node.id ? "animate-nodeGlow" : ""}`}
+                        className={`w-80 h-12 rounded-lg bg-zinc-900 border border-zinc-700 flex items-center justify-start px-4 text-white transform transition-all duration-300 ease-out hover:border-white hover:shadow-lg hover:shadow-white/20 ${
+                          isAnimated ? "animate-fadeInUp" : ""
+                        } ${hoveredNode === node.id ? "animate-nodeGlow border-white" : ""}`}
+                        style={{
+                          backdropFilter: 'blur(8px)',
+                          backgroundColor: 'rgba(24, 24, 27, 0.95)',
+                        }}
                       >
                         <MessageSquare className="w-4 h-4 mr-3 flex-shrink-0 text-zinc-400" />
                         <span className="text-sm font-mono">
@@ -921,17 +1046,20 @@ export default function AnimatedDiagramCharts() {
                   ) : (
                     // Regular node styling for AI providers and search engines - smaller size
                     <div
-                      className={`w-12 h-12 rounded-lg bg-zinc-900 border flex items-center justify-center text-white transform transition-all duration-500 ease-out hover:shadow-lg ${
+                      className={`w-12 h-12 rounded-lg bg-zinc-900 border flex items-center justify-center text-white transform transition-all duration-300 ease-out hover:shadow-lg ${
                         isFlashing
                           ? "animate-aiFlash border-yellow-400"
                           : isSelected
                             ? "border-green-400 shadow-green-400/20"
-                            : "border-zinc-700 hover:border-white hover:shadow-white/20"
+                            : hoveredNode === node.id
+                              ? "border-white shadow-white/30 animate-nodeGlow"
+                              : "border-zinc-700 hover:border-white hover:shadow-white/20"
                       } ${
-                        isAnimated ? "animate-nodeShimmer" : ""
-                      } ${hoveredNode === node.id ? "animate-nodeGlow" : ""}`}
+                        isAnimated ? "animate-fadeInUp" : ""
+                      }`}
                       style={{
-                        animationDelay: `${index * 0.2}s`,
+                        animationDelay: `${index * 0.1}s`,
+                        willChange: 'transform, opacity',
                       }}
                     >
                       {node.icon}
@@ -940,7 +1068,7 @@ export default function AnimatedDiagramCharts() {
 
                   {/* Animated Tooltip for Search Engines */}
                   {isSearchEngine && tooltip && (
-                    <div className="absolute left-16 top-0 z-30 animate-slideInRight" style={{ minWidth: "200px" }}>
+                    <div className="absolute left-24 top-0 z-30 animate-slideInRight" style={{ minWidth: "220px" }}>
                       <div
                         className={`bg-zinc-900 border rounded-lg p-3 shadow-lg ${
                           tooltip.status === "analyzing"
@@ -951,16 +1079,16 @@ export default function AnimatedDiagramCharts() {
                         }`}
                       >
                         <div className="flex items-center gap-2 mb-2">
-                          <div className="w-4 h-4">{node.icon}</div>
                           <div
                             className={`w-2 h-2 rounded-full animate-pulse ${
                               tooltip.status === "analyzing"
                                 ? "bg-blue-400"
                                 : tooltip.status === "processing"
                                   ? "bg-purple-400"
-                                  : "bg-zinc-400"
+                                  : "bg-green-400"
                             }`}
                           />
+                          <div className="w-4 h-4">{node.icon}</div>
                         </div>
                         <div className="text-white text-sm font-medium mb-1">{tooltip.content}</div>
                         <div
@@ -1108,15 +1236,17 @@ export default function AnimatedDiagramCharts() {
               <defs>
                 <linearGradient id="coreConnectionShimmer" x1="0%" y1="0%" x2="100%" y2="0%">
                   <stop offset="0%" stopColor="transparent" />
-                  <stop offset="40%" stopColor="transparent" />
-                  <stop offset="50%" stopColor="#ffffff" stopOpacity="0.8" />
-                  <stop offset="60%" stopColor="transparent" />
+                  <stop offset="30%" stopColor="transparent" />
+                  <stop offset="40%" stopColor="#10b981" stopOpacity="0.3" />
+                  <stop offset="50%" stopColor="#ffffff" stopOpacity="0.9" />
+                  <stop offset="60%" stopColor="#3b82f6" stopOpacity="0.3" />
+                  <stop offset="70%" stopColor="transparent" />
                   <stop offset="100%" stopColor="transparent" />
                   <animateTransform
                     attributeName="gradientTransform"
                     type="translate"
-                    values="-200 0;200 0;-200 0"
-                    dur="3s"
+                    values="-300 0;300 0;-300 0"
+                    dur="2.8s"
                     repeatCount="indefinite"
                   />
                 </linearGradient>
@@ -1170,16 +1300,18 @@ export default function AnimatedDiagramCharts() {
                         <path
                           d={path}
                           stroke="url(#coreConnectionShimmer)"
-                          strokeWidth="1"
+                          strokeWidth="2"
                           fill="none"
-                          opacity="0.6"
-                          className="animate-connectionFlow"
+                          opacity="0.8"
                         />
-                        <circle r="2" fill="#ffffff" opacity="0.9" className="animate-pulse">
-                          <animateMotion dur="4s" repeatCount="indefinite" path={path} />
+                        <circle r="2" fill="#10b981" opacity="0.7">
+                          <animateMotion dur="2.8s" repeatCount="indefinite" path={path} />
                         </circle>
-                        <circle r="1.5" fill="#ffffff" opacity="0.6">
-                          <animateMotion dur="4s" repeatCount="indefinite" path={path} begin="1s" />
+                        <circle r="1.5" fill="#ffffff" opacity="0.9">
+                          <animateMotion dur="2.8s" repeatCount="indefinite" path={path} begin="0.5s" />
+                        </circle>
+                        <circle r="1" fill="#3b82f6" opacity="0.6">
+                          <animateMotion dur="2.8s" repeatCount="indefinite" path={path} begin="1s" />
                         </circle>
                       </>
                     )}
@@ -1194,22 +1326,24 @@ export default function AnimatedDiagramCharts() {
               return (
                 <div
                   key={node.id}
-                  className={`absolute transition-all duration-700 ease-out cursor-pointer ${
-                    hoveredNode === node.id ? "scale-110 z-20" : "z-10"
+                  className={`absolute transition-all duration-300 ease-out cursor-pointer node-container ${
+                    hoveredNode === node.id ? "scale-105 z-30" : "z-15"
                   } ${isAnimated ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"}`}
                   style={{
                     left: node.x,
                     top: node.y,
+                    willChange: 'transform, opacity',
                   }}
-                  onMouseEnter={() => setHoveredNode(node.id)}
-                  onMouseLeave={() => setHoveredNode(null)}
+                  onMouseEnter={() => handleNodeHover(node.id)}
+                  onMouseLeave={() => handleNodeHover(null)}
                 >
                   <div
-                    className={`w-16 h-16 rounded-lg bg-zinc-900 border border-zinc-700 flex items-center justify-center text-white transform transition-all duration-500 ease-out hover:border-white hover:shadow-lg hover:shadow-white/20 ${
-                      isAnimated ? "animate-nodeShimmer" : ""
-                    } ${hoveredNode === node.id ? "animate-nodeGlow" : ""}`}
+                    className={`w-16 h-16 rounded-lg bg-zinc-900 border border-zinc-700 flex items-center justify-center text-white transform transition-all duration-300 ease-out hover:border-white hover:shadow-lg hover:shadow-white/20 ${
+                      isAnimated ? "animate-fadeInUp" : ""
+                    } ${hoveredNode === node.id ? "animate-nodeGlow border-white" : ""}`}
                     style={{
-                      animationDelay: `${3 + index * 0.2}s`,
+                      animationDelay: `${2.8 + index * 0.12}s`,
+                      willChange: 'transform, opacity',
                     }}
                   >
                     {node.icon}
@@ -1278,15 +1412,17 @@ export default function AnimatedDiagramCharts() {
               <defs>
                 <linearGradient id="connectionShimmer" x1="0%" y1="0%" x2="100%" y2="0%">
                   <stop offset="0%" stopColor="transparent" />
-                  <stop offset="40%" stopColor="transparent" />
-                  <stop offset="50%" stopColor="#ffffff" stopOpacity="0.8" />
-                  <stop offset="60%" stopColor="transparent" />
+                  <stop offset="30%" stopColor="transparent" />
+                  <stop offset="40%" stopColor="#f59e0b" stopOpacity="0.3" />
+                  <stop offset="50%" stopColor="#ffffff" stopOpacity="0.9" />
+                  <stop offset="60%" stopColor="#8b5cf6" stopOpacity="0.3" />
+                  <stop offset="70%" stopColor="transparent" />
                   <stop offset="100%" stopColor="transparent" />
                   <animateTransform
                     attributeName="gradientTransform"
                     type="translate"
-                    values="-200 0;200 0;-200 0"
-                    dur="3s"
+                    values="-300 0;300 0;-300 0"
+                    dur="2.7s"
                     repeatCount="indefinite"
                   />
                 </linearGradient>
@@ -1316,35 +1452,48 @@ export default function AnimatedDiagramCharts() {
 
                 if (!fromNode || !toNode) return null
 
-                const path = calculateOrthogonalPath(fromNode, toNode)
+                const path = calculateBezierPath(fromNode, toNode)
 
                 return (
                   <g key={connectionKey}>
+                    {/* Base Bézier path with enhanced gradient */}
                     <path
                       d={path}
-                      stroke={isActive ? "#ffffff" : "#71717a"}
-                      strokeWidth="1"
+                      stroke={isActive ? "url(#bezierFlowGradient)" : "#71717a"}
+                      strokeWidth={isActive ? "2.5" : "1"}
                       fill="none"
                       markerEnd={isActive ? "url(#arrowhead)" : "url(#arrowheadDim)"}
                       filter={isActive ? "url(#connectionGlow)" : "none"}
                       opacity={isActive ? 1 : 0.3}
-                      className={`transition-all duration-500 ease-out`}
+                      className={`transition-all duration-300 ease-out`}
                     />
+                    {/* Shimmer overlay for smooth effect */}
+                    {isActive && (
+                      <path
+                        d={path}
+                        stroke="url(#bezierShimmerGradient)"
+                        strokeWidth="1.5"
+                        fill="none"
+                        opacity="0.8"
+                      />
+                    )}
                     {isActive && (
                       <>
                         <path
                           d={path}
                           stroke="url(#connectionShimmer)"
-                          strokeWidth="1"
+                          strokeWidth="2"
                           fill="none"
-                          opacity="0.6"
-                          className="animate-connectionFlow"
+                          opacity="0.8"
                         />
-                        <circle r="2" fill="#ffffff" opacity="0.9" className="animate-pulse">
-                          <animateMotion dur="4s" repeatCount="indefinite" path={path} />
+                        <circle r="2" fill="#f59e0b" opacity="0.7">
+                          <animateMotion dur="2.7s" repeatCount="indefinite" path={path} />
                         </circle>
-                        <circle r="1.5" fill="#ffffff" opacity="0.6">
-                          <animateMotion dur="4s" repeatCount="indefinite" path={path} begin="1s" />
+                        <circle r="1.5" fill="#ffffff" opacity="0.9">
+                          <animateMotion dur="2.7s" repeatCount="indefinite" path={path} begin="0.5s" />
+                        </circle>
+                        <circle r="1" fill="#8b5cf6" opacity="0.6">
+                          <animateMotion dur="2.7s" repeatCount="indefinite" path={path} begin="1s" />
                         </circle>
                       </>
                     )}
@@ -1359,22 +1508,24 @@ export default function AnimatedDiagramCharts() {
               return (
                 <div
                   key={node.id}
-                  className={`absolute transition-all duration-700 ease-out cursor-pointer ${
-                    hoveredNode === node.id ? "scale-110 z-20" : "z-10"
+                  className={`absolute transition-all duration-300 ease-out cursor-pointer node-container ${
+                    hoveredNode === node.id ? "scale-105 z-30" : "z-15"
                   } ${isAnimated ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"}`}
                   style={{
                     left: node.x,
                     top: node.y,
+                    willChange: 'transform, opacity',
                   }}
-                  onMouseEnter={() => setHoveredNode(node.id)}
-                  onMouseLeave={() => setHoveredNode(null)}
+                  onMouseEnter={() => handleNodeHover(node.id)}
+                  onMouseLeave={() => handleNodeHover(null)}
                 >
                   <div
-                    className={`w-16 h-16 rounded-lg bg-zinc-900 border border-zinc-700 flex items-center justify-center text-white transform transition-all duration-500 ease-out hover:border-white hover:shadow-lg hover:shadow-white/20 ${
-                      isAnimated ? "animate-nodeShimmer" : ""
-                    } ${hoveredNode === node.id ? "animate-nodeGlow" : ""}`}
+                    className={`w-16 h-16 rounded-lg bg-zinc-900 border border-zinc-700 flex items-center justify-center text-white transform transition-all duration-300 ease-out hover:border-white hover:shadow-lg hover:shadow-white/20 ${
+                      isAnimated ? "animate-fadeInUp" : ""
+                    } ${hoveredNode === node.id ? "animate-nodeGlow border-white" : ""}`}
                     style={{
-                      animationDelay: `${index * 0.2}s`,
+                      animationDelay: `${index * 0.15}s`,
+                      willChange: 'transform, opacity',
                     }}
                   >
                     {node.icon}
@@ -1443,15 +1594,17 @@ export default function AnimatedDiagramCharts() {
               <defs>
                 <linearGradient id="agentConnectionShimmer" x1="0%" y1="0%" x2="100%" y2="0%">
                   <stop offset="0%" stopColor="transparent" />
-                  <stop offset="40%" stopColor="transparent" />
-                  <stop offset="50%" stopColor="#ffffff" stopOpacity="0.8" />
-                  <stop offset="60%" stopColor="transparent" />
+                  <stop offset="30%" stopColor="transparent" />
+                  <stop offset="40%" stopColor="#ec4899" stopOpacity="0.3" />
+                  <stop offset="50%" stopColor="#ffffff" stopOpacity="0.9" />
+                  <stop offset="60%" stopColor="#06b6d4" stopOpacity="0.3" />
+                  <stop offset="70%" stopColor="transparent" />
                   <stop offset="100%" stopColor="transparent" />
                   <animateTransform
                     attributeName="gradientTransform"
                     type="translate"
-                    values="-200 0;200 0;-200 0"
-                    dur="3s"
+                    values="-300 0;300 0;-300 0"
+                    dur="3.2s"
                     repeatCount="indefinite"
                   />
                 </linearGradient>
@@ -1500,22 +1653,18 @@ export default function AnimatedDiagramCharts() {
                         <path
                           d={path}
                           stroke="url(#agentConnectionShimmer)"
-                          strokeWidth="1"
+                          strokeWidth="2"
                           fill="none"
-                          opacity="0.6"
-                          className="animate-connectionFlow"
+                          opacity="0.8"
                         />
-                        <g className="animate-pulse">
-                          <animateMotion dur="6s" repeatCount="indefinite" path={path}>
-                            <mpath href={`#${connectionKey}-path`} />
-                          </animateMotion>
-                          <Bot className="w-4 h-4" fill="#ffffff" />
-                        </g>
-                        <circle r="2" fill="#ffffff" opacity="0.9" className="animate-pulse">
-                          <animateMotion dur="6s" repeatCount="indefinite" path={path} />
+                        <circle r="2" fill="#ec4899" opacity="0.7">
+                          <animateMotion dur="3.2s" repeatCount="indefinite" path={path} />
                         </circle>
-                        <circle r="1.5" fill="#ffffff" opacity="0.6">
-                          <animateMotion dur="6s" repeatCount="indefinite" path={path} begin="1.5s" />
+                        <circle r="1.5" fill="#ffffff" opacity="0.9">
+                          <animateMotion dur="3.2s" repeatCount="indefinite" path={path} begin="0.5s" />
+                        </circle>
+                        <circle r="1" fill="#06b6d4" opacity="0.6">
+                          <animateMotion dur="3.2s" repeatCount="indefinite" path={path} begin="1s" />
                         </circle>
                       </>
                     )}

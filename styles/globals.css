@@ -88,3 +88,54 @@
     @apply bg-background text-foreground;
   }
 }
+
+/* Performance optimizations for animations */
+@layer utilities {
+  .animate-optimized {
+    transform: translateZ(0);
+    backface-visibility: hidden;
+    perspective: 1000px;
+  }
+
+  .gpu-accelerated {
+    will-change: transform, opacity;
+    transform: translateZ(0);
+  }
+
+  .smooth-animation {
+    animation-fill-mode: both;
+    animation-timing-function: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  }
+
+  /* Fast, smooth animations */
+  .fast-animation {
+    animation-duration: 0.2s;
+    animation-timing-function: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    animation-fill-mode: both;
+  }
+
+  /* Optimized transitions */
+  .smooth-transition {
+    transition: all 0.2s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    will-change: transform, opacity;
+  }
+
+  /* Ensure hover states don't cause disappearing nodes */
+  .node-container {
+    pointer-events: auto;
+    position: relative;
+  }
+
+  .node-container:hover {
+    z-index: 40 !important;
+  }
+
+  /* Reduce motion for better performance */
+  @media (prefers-reduced-motion: reduce) {
+    * {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}

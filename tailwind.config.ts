@@ -91,29 +91,67 @@ const config: Config = {
   				'100%': { backgroundPosition: '200% 0' }
   			},
   			'nodeShimmer': {
-  				'0%': { boxShadow: '0 0 0 0 rgba(255, 255, 255, 0.1)' },
-  				'50%': { boxShadow: '0 0 20px 5px rgba(255, 255, 255, 0.2)' },
-  				'100%': { boxShadow: '0 0 0 0 rgba(255, 255, 255, 0.1)' }
+  				'0%': {
+  					boxShadow: '0 0 0 0 rgba(255, 255, 255, 0.1)',
+  					transform: 'scale(1)'
+  				},
+  				'50%': {
+  					boxShadow: '0 0 15px 3px rgba(255, 255, 255, 0.15)',
+  					transform: 'scale(1.02)'
+  				},
+  				'100%': {
+  					boxShadow: '0 0 0 0 rgba(255, 255, 255, 0.1)',
+  					transform: 'scale(1)'
+  				}
   			},
   			'nodeGlow': {
-  				'0%': { boxShadow: '0 0 5px rgba(255, 255, 255, 0.3)' },
-  				'100%': { boxShadow: '0 0 20px rgba(255, 255, 255, 0.6)' }
+  				'0%': {
+  					boxShadow: '0 0 8px rgba(255, 255, 255, 0.4)',
+  					borderColor: 'rgb(255 255 255)'
+  				},
+  				'100%': {
+  					boxShadow: '0 0 20px rgba(255, 255, 255, 0.7)',
+  					borderColor: 'rgb(255 255 255)'
+  				}
+  			},
+  			'fadeInUp': {
+  				'0%': {
+  					opacity: '0',
+  					transform: 'translateY(10px) scale(0.95)'
+  				},
+  				'100%': {
+  					opacity: '1',
+  					transform: 'translateY(0) scale(1)'
+  				}
   			},
   			'fadeInLeft': {
-  				'0%': { opacity: '0', transform: 'translateX(-20px)' },
+  				'0%': { opacity: '0', transform: 'translateX(-15px)' },
   				'100%': { opacity: '1', transform: 'translateX(0)' }
   			},
   			'connectionFlow': {
-  				'0%': { strokeDasharray: '5 10', strokeDashoffset: '0' },
-  				'100%': { strokeDasharray: '5 10', strokeDashoffset: '15' }
+  				'0%': { strokeDasharray: '4 8', strokeDashoffset: '0' },
+  				'100%': { strokeDasharray: '4 8', strokeDashoffset: '12' }
+  			},
+  			'connectionPulse': {
+  				'0%': { opacity: '0.3', strokeWidth: '1' },
+  				'50%': { opacity: '0.8', strokeWidth: '2' },
+  				'100%': { opacity: '0.3', strokeWidth: '1' }
   			},
   			'aiFlash': {
-  				'0%, 100%': { borderColor: 'rgb(250 204 21)', boxShadow: '0 0 10px rgba(250, 204, 21, 0.5)' },
-  				'50%': { borderColor: 'rgb(250 204 21)', boxShadow: '0 0 20px rgba(250, 204, 21, 0.8)' }
+  				'0%, 100%': {
+  					borderColor: 'rgb(250 204 21)',
+  					boxShadow: '0 0 8px rgba(250, 204, 21, 0.4)',
+  					transform: 'scale(1)'
+  				},
+  				'50%': {
+  					borderColor: 'rgb(250 204 21)',
+  					boxShadow: '0 0 16px rgba(250, 204, 21, 0.7)',
+  					transform: 'scale(1.03)'
+  				}
   			},
   			'badgeFlash': {
   				'0%, 100%': { borderColor: 'rgb(250 204 21)' },
-  				'50%': { borderColor: 'rgb(250 204 21)', boxShadow: '0 0 5px rgba(250, 204, 21, 0.5)' }
+  				'50%': { borderColor: 'rgb(250 204 21)', boxShadow: '0 0 4px rgba(250, 204, 21, 0.4)' }
   			},
   			'badgeShimmer': {
   				'0%': { borderColor: 'rgb(113 113 122)' },
@@ -122,32 +160,45 @@ const config: Config = {
   			},
   			'activeIndicator': {
   				'0%': { transform: 'scale(1)', opacity: '1' },
-  				'50%': { transform: 'scale(1.2)', opacity: '0.8' },
+  				'50%': { transform: 'scale(1.15)', opacity: '0.85' },
   				'100%': { transform: 'scale(1)', opacity: '1' }
   			},
   			'slideInRight': {
-  				'0%': { opacity: '0', transform: 'translateX(20px)' },
+  				'0%': { opacity: '0', transform: 'translateX(15px)' },
   				'100%': { opacity: '1', transform: 'translateX(0)' }
   			},
   			'progressBar': {
   				'0%': { width: '0%' },
   				'100%': { width: '100%' }
+  			},
+  			'smoothBounce': {
+  				'0%': { transform: 'translateY(0)' },
+  				'50%': { transform: 'translateY(-3px)' },
+  				'100%': { transform: 'translateY(0)' }
+  			},
+  			'gentleFloat': {
+  				'0%, 100%': { transform: 'translateY(0px)' },
+  				'50%': { transform: 'translateY(-2px)' }
   			}
   		},
   		animation: {
   			'accordion-down': 'accordion-down 0.2s ease-out',
   			'accordion-up': 'accordion-up 0.2s ease-out',
-  			'flowingShimmer': 'flowingShimmer 3s ease-in-out infinite',
+  			'flowingShimmer': 'flowingShimmer 1.8s ease-in-out infinite',
   			'nodeShimmer': 'nodeShimmer 2s ease-in-out infinite',
-  			'nodeGlow': 'nodeGlow 0.3s ease-out',
-  			'fadeInLeft': 'fadeInLeft 0.6s ease-out',
-  			'connectionFlow': 'connectionFlow 2s linear infinite',
-  			'aiFlash': 'aiFlash 1s ease-in-out infinite',
-  			'badgeFlash': 'badgeFlash 1s ease-in-out infinite',
-  			'badgeShimmer': 'badgeShimmer 2s ease-in-out infinite',
-  			'activeIndicator': 'activeIndicator 1.5s ease-in-out infinite',
-  			'slideInRight': 'slideInRight 0.4s ease-out',
-  			'progressBar': 'progressBar 2s ease-out'
+  			'nodeGlow': 'nodeGlow 0.2s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards',
+  			'fadeInUp': 'fadeInUp 0.25s cubic-bezier(0.25, 0.46, 0.45, 0.94)',
+  			'fadeInLeft': 'fadeInLeft 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94)',
+  			'connectionFlow': 'connectionFlow 1s linear infinite',
+  			'connectionPulse': 'connectionPulse 1.5s ease-in-out infinite',
+  			'aiFlash': 'aiFlash 0.6s ease-in-out infinite',
+  			'badgeFlash': 'badgeFlash 0.6s ease-in-out infinite',
+  			'badgeShimmer': 'badgeShimmer 1.8s ease-in-out infinite',
+  			'activeIndicator': 'activeIndicator 0.8s ease-in-out infinite',
+  			'slideInRight': 'slideInRight 0.2s cubic-bezier(0.25, 0.46, 0.45, 0.94)',
+  			'progressBar': 'progressBar 1.2s ease-out',
+  			'smoothBounce': 'smoothBounce 0.4s ease-in-out',
+  			'gentleFloat': 'gentleFloat 2.5s ease-in-out infinite'
   		}
   	}
   },
