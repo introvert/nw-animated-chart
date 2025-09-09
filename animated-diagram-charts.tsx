@@ -984,12 +984,12 @@ export default function AnimatedDiagramCharts() {
                   />
                 </linearGradient>
 
-                <marker id="aiArrowhead" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
-                  <polygon points="0 0, 8 3, 0 6" fill="#ffffff" />
+                <marker id="aiArrowhead" markerWidth="6" markerHeight="4" refX="5" refY="2" orient="auto">
+                  <polygon points="0 0, 6 2, 0 4" fill="#ffffff" />
                 </marker>
 
-                <marker id="aiArrowheadDim" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
-                  <polygon points="0 0, 8 3, 0 6" fill="#71717a" />
+                <marker id="aiArrowheadDim" markerWidth="6" markerHeight="4" refX="5" refY="2" orient="auto">
+                  <polygon points="0 0, 6 2, 0 4" fill="#71717a" />
                 </marker>
 
                 <filter id="aiConnectionGlow">
@@ -1374,12 +1374,12 @@ export default function AnimatedDiagramCharts() {
                   />
                 </linearGradient>
 
-                <marker id="coreArrowhead" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
-                  <polygon points="0 0, 8 3, 0 6" fill="#ffffff" />
+                <marker id="coreArrowhead" markerWidth="6" markerHeight="4" refX="5" refY="2" orient="auto">
+                  <polygon points="0 0, 6 2, 0 4" fill="#ffffff" />
                 </marker>
 
-                <marker id="coreArrowheadDim" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
-                  <polygon points="0 0, 8 3, 0 6" fill="#71717a" />
+                <marker id="coreArrowheadDim" markerWidth="6" markerHeight="4" refX="5" refY="2" orient="auto">
+                  <polygon points="0 0, 6 2, 0 4" fill="#71717a" />
                 </marker>
 
                 <filter id="coreConnectionGlow">
@@ -1556,12 +1556,12 @@ export default function AnimatedDiagramCharts() {
                   />
                 </linearGradient>
 
-                <marker id="arrowhead" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
-                  <polygon points="0 0, 8 3, 0 6" fill="#ffffff" />
+                <marker id="arrowhead" markerWidth="6" markerHeight="4" refX="5" refY="2" orient="auto">
+                  <polygon points="0 0, 6 2, 0 4" fill="#ffffff" />
                 </marker>
 
-                <marker id="arrowheadDim" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
-                  <polygon points="0 0, 8 3, 0 6" fill="#71717a" />
+                <marker id="arrowheadDim" markerWidth="6" markerHeight="4" refX="5" refY="2" orient="auto">
+                  <polygon points="0 0, 6 2, 0 4" fill="#71717a" />
                 </marker>
 
                 <filter id="connectionGlow">
@@ -1744,12 +1744,12 @@ export default function AnimatedDiagramCharts() {
                   />
                 </linearGradient>
 
-                <marker id="agentArrowhead" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
-                  <polygon points="0 0, 8 3, 0 6" fill="#ffffff" />
+                <marker id="agentArrowhead" markerWidth="6" markerHeight="4" refX="5" refY="2" orient="auto">
+                  <polygon points="0 0, 6 2, 0 4" fill="#ffffff" />
                 </marker>
 
-                <marker id="agentArrowheadDim" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
-                  <polygon points="0 0, 8 3, 0 6" fill="#71717a" />
+                <marker id="agentArrowheadDim" markerWidth="6" markerHeight="4" refX="5" refY="2" orient="auto">
+                  <polygon points="0 0, 6 2, 0 4" fill="#71717a" />
                 </marker>
 
                 <filter id="agentConnectionGlow">
