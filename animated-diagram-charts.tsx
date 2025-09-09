@@ -1272,15 +1272,12 @@ export default function AnimatedDiagramCharts() {
                     </h3>
                   </div>
 
-                  {!isUserQuestion && (
+                  {/* Level badge for level 1 and 2 nodes - only show when active */}
+                  {!isUserQuestion && (node.level === 1 || node.level === 2) && (activeNodes.has(node.id) || isFlashing || isSelected) && (
                     <div
-                      className={`absolute -top-2 -right-2 w-4 h-4 bg-zinc-900 border border-zinc-700 rounded-full flex items-center justify-center animate-badgeShimmer`}
+                      className="absolute -top-1 -right-1 w-3 h-3 bg-zinc-900 border border-zinc-700 rounded-full flex items-center justify-center animate-badgeSlideUp"
                     >
-                      <span
-                        className={`text-xs ${
-                          isFlashing ? "text-white" : isSelected ? "text-green-400" : "text-zinc-400"
-                        }`}
-                      >
+                      <span className="text-[10px] text-white font-medium">
                         {node.level}
                       </span>
                     </div>
@@ -1471,9 +1468,12 @@ export default function AnimatedDiagramCharts() {
                     )}
                     <h3 className="font-medium text-white text-xs leading-tight">{node.title}</h3>
                   </div>
-                  <div className="absolute -top-2 -right-2 w-5 h-5 bg-zinc-900 border border-zinc-700 rounded-full flex items-center justify-center animate-badgeShimmer">
-                    <span className="text-xs text-zinc-400">{node.level}</span>
-                  </div>
+                  {/* Level badge for level 1 and 2 nodes - only show when active */}
+                  {(node.level === 1 || node.level === 2) && (activeNodes.has(node.id) || flashingNodes.has(node.id)) && (
+                    <div className="absolute -top-1 -right-1 w-3 h-3 bg-zinc-900 border border-zinc-700 rounded-full flex items-center justify-center animate-badgeSlideUp">
+                      <span className="text-[10px] text-white font-medium">{node.level}</span>
+                    </div>
+                  )}
                   <div className="absolute top-8 -right-1 w-1.5 h-1.5 bg-zinc-600 rounded-full opacity-40" />
                   <div className="absolute top-8 -left-1 w-1.5 h-1.5 bg-zinc-600 rounded-full opacity-40" />
                 </div>
@@ -1657,9 +1657,12 @@ export default function AnimatedDiagramCharts() {
                     )}
                     <h3 className="font-medium text-white text-xs leading-tight">{node.title}</h3>
                   </div>
-                  <div className="absolute -top-2 -right-2 w-5 h-5 bg-zinc-900 border border-zinc-700 rounded-full flex items-center justify-center animate-badgeShimmer">
-                    <span className="text-xs text-zinc-400">{node.level}</span>
-                  </div>
+                  {/* Level badge for level 1 and 2 nodes - only show when active */}
+                  {(node.level === 1 || node.level === 2) && seoAnimatedNodes.has(node.id) && (
+                    <div className="absolute -top-1 -right-1 w-3 h-3 bg-zinc-900 border border-zinc-700 rounded-full flex items-center justify-center animate-badgeSlideUp">
+                      <span className="text-[10px] text-white font-medium">{node.level}</span>
+                    </div>
+                  )}
                   <div className="absolute top-8 -right-1 w-1.5 h-1.5 bg-zinc-600 rounded-full opacity-40" />
                   <div className="absolute top-8 -left-1 w-1.5 h-1.5 bg-zinc-600 rounded-full opacity-40" />
                 </div>
@@ -1826,9 +1829,12 @@ export default function AnimatedDiagramCharts() {
                     )}
                     <h3 className="font-medium text-white text-xs leading-tight">{node.title}</h3>
                   </div>
-                  <div className="absolute -top-2 -right-2 w-5 h-5 bg-zinc-900 border border-white rounded-full flex items-center justify-center animate-agentBadgeShimmer">
-                    <span className="text-xs text-white">{node.level}</span>
-                  </div>
+                  {/* Level badge for level 1 and 2 nodes - only show when active */}
+                  {(node.level === 1 || node.level === 2) && seoAgentAnimatedNodes.has(node.id) && (
+                    <div className="absolute -top-1 -right-1 w-3 h-3 bg-zinc-900 border border-white rounded-full flex items-center justify-center animate-badgeSlideUp">
+                      <span className="text-[10px] text-white font-medium">{node.level}</span>
+                    </div>
+                  )}
                   <div className="absolute top-8 -right-1 w-1.5 h-1.5 bg-white rounded-full opacity-40" />
                   <div className="absolute top-8 -left-1 w-1.5 h-1.5 bg-white rounded-full opacity-40" />
                 </div>

@@ -279,6 +279,18 @@ const config: Config = {
   					transform: 'scale(1.02)',
   					boxShadow: '0 8px 30px rgba(0, 0, 0, 0.15)'
   				}
+  			},
+  			'badgeSlideUp': {
+  				'0%': {
+  					opacity: '0',
+  					transform: 'translateY(8px) scale(0.8)',
+  					filter: 'blur(3px)'
+  				},
+  				'100%': {
+  					opacity: '1',
+  					transform: 'translateY(0px) scale(1)',
+  					filter: 'blur(0px)'
+  				}
   			}
   		},
   		animation: {
@@ -308,6 +320,7 @@ const config: Config = {
   			'nodeFadeOut': 'nodeFadeOut 1s ease-out forwards',
   			'tooltipSlideIn': 'tooltipSlideIn 0.4s ease-out forwards',
   			'tooltipPulse': 'tooltipPulse 3s ease-in-out infinite',
+  			'badgeSlideUp': 'badgeSlideUp 0.3s ease-out forwards',
   			'gentleFloat': 'gentleFloat 2.5s ease-in-out infinite'
   		}
   	}
