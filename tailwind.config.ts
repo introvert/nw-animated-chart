@@ -85,11 +85,69 @@ const config: Config = {
   				to: {
   					height: '0'
   				}
+  			},
+  			'flowingShimmer': {
+  				'0%': { backgroundPosition: '-200% 0' },
+  				'100%': { backgroundPosition: '200% 0' }
+  			},
+  			'nodeShimmer': {
+  				'0%': { boxShadow: '0 0 0 0 rgba(255, 255, 255, 0.1)' },
+  				'50%': { boxShadow: '0 0 20px 5px rgba(255, 255, 255, 0.2)' },
+  				'100%': { boxShadow: '0 0 0 0 rgba(255, 255, 255, 0.1)' }
+  			},
+  			'nodeGlow': {
+  				'0%': { boxShadow: '0 0 5px rgba(255, 255, 255, 0.3)' },
+  				'100%': { boxShadow: '0 0 20px rgba(255, 255, 255, 0.6)' }
+  			},
+  			'fadeInLeft': {
+  				'0%': { opacity: '0', transform: 'translateX(-20px)' },
+  				'100%': { opacity: '1', transform: 'translateX(0)' }
+  			},
+  			'connectionFlow': {
+  				'0%': { strokeDasharray: '5 10', strokeDashoffset: '0' },
+  				'100%': { strokeDasharray: '5 10', strokeDashoffset: '15' }
+  			},
+  			'aiFlash': {
+  				'0%, 100%': { borderColor: 'rgb(250 204 21)', boxShadow: '0 0 10px rgba(250, 204, 21, 0.5)' },
+  				'50%': { borderColor: 'rgb(250 204 21)', boxShadow: '0 0 20px rgba(250, 204, 21, 0.8)' }
+  			},
+  			'badgeFlash': {
+  				'0%, 100%': { borderColor: 'rgb(250 204 21)' },
+  				'50%': { borderColor: 'rgb(250 204 21)', boxShadow: '0 0 5px rgba(250, 204, 21, 0.5)' }
+  			},
+  			'badgeShimmer': {
+  				'0%': { borderColor: 'rgb(113 113 122)' },
+  				'50%': { borderColor: 'rgb(161 161 170)' },
+  				'100%': { borderColor: 'rgb(113 113 122)' }
+  			},
+  			'activeIndicator': {
+  				'0%': { transform: 'scale(1)', opacity: '1' },
+  				'50%': { transform: 'scale(1.2)', opacity: '0.8' },
+  				'100%': { transform: 'scale(1)', opacity: '1' }
+  			},
+  			'slideInRight': {
+  				'0%': { opacity: '0', transform: 'translateX(20px)' },
+  				'100%': { opacity: '1', transform: 'translateX(0)' }
+  			},
+  			'progressBar': {
+  				'0%': { width: '0%' },
+  				'100%': { width: '100%' }
   			}
   		},
   		animation: {
   			'accordion-down': 'accordion-down 0.2s ease-out',
-  			'accordion-up': 'accordion-up 0.2s ease-out'
+  			'accordion-up': 'accordion-up 0.2s ease-out',
+  			'flowingShimmer': 'flowingShimmer 3s ease-in-out infinite',
+  			'nodeShimmer': 'nodeShimmer 2s ease-in-out infinite',
+  			'nodeGlow': 'nodeGlow 0.3s ease-out',
+  			'fadeInLeft': 'fadeInLeft 0.6s ease-out',
+  			'connectionFlow': 'connectionFlow 2s linear infinite',
+  			'aiFlash': 'aiFlash 1s ease-in-out infinite',
+  			'badgeFlash': 'badgeFlash 1s ease-in-out infinite',
+  			'badgeShimmer': 'badgeShimmer 2s ease-in-out infinite',
+  			'activeIndicator': 'activeIndicator 1.5s ease-in-out infinite',
+  			'slideInRight': 'slideInRight 0.4s ease-out',
+  			'progressBar': 'progressBar 2s ease-out'
   		}
   	}
   },
