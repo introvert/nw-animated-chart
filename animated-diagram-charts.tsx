@@ -140,7 +140,7 @@ const aiQueryNodes: Node[] = [
   {
     id: "google-search",
     x: INPUT_X + GRID_SIZE * 6,
-    y: START_Y + GRID_SIZE * 0.6,
+    y: START_Y + GRID_SIZE * 0.5,
     title: "Google",
     icon: <GoogleLogo />,
     level: 2,
@@ -149,7 +149,7 @@ const aiQueryNodes: Node[] = [
   {
     id: "bing",
     x: INPUT_X + GRID_SIZE * 6,
-    y: START_Y + GRID_SIZE * 1.1,
+    y: START_Y + GRID_SIZE * 1.2,
     title: "Bing",
     icon: <BingLogo />,
     level: 2,
@@ -158,7 +158,7 @@ const aiQueryNodes: Node[] = [
   {
     id: "yahoo",
     x: INPUT_X + GRID_SIZE * 6,
-    y: START_Y + GRID_SIZE * 1.6,
+    y: START_Y + GRID_SIZE * 1.9,
     title: "Yahoo",
     icon: <YahooLogo />,
     level: 2,
@@ -167,7 +167,7 @@ const aiQueryNodes: Node[] = [
   {
     id: "google-maps",
     x: INPUT_X + GRID_SIZE * 6,
-    y: START_Y + GRID_SIZE * 2.1,
+    y: START_Y + GRID_SIZE * 2.6,
     title: "Google Maps",
     icon: <GoogleMapsLogo />,
     level: 2,
@@ -842,7 +842,7 @@ export default function AnimatedDiagramCharts() {
                   <stop offset="75%" stopColor="#06d6a0" stopOpacity="0">
                     <animate attributeName="stop-opacity" values="0;0.6;0" dur="2s" begin="0.9s" repeatCount="indefinite" />
                   </stop>
-                  <stop offset="100%" stopColor="#f59e0b" stopOpacity="0">
+                  <stop offset="100%" stopColor="#06b6d4" stopOpacity="0">
                     <animate attributeName="stop-opacity" values="0;0.8;0" dur="2s" begin="1.2s" repeatCount="indefinite" />
                   </stop>
                 </linearGradient>
@@ -1003,7 +1003,6 @@ export default function AnimatedDiagramCharts() {
 
             {/* AI Query Nodes */}
             {aiQueryNodes.map((node, index) => {
-              const isAnimated = aiQueryAnimatedNodes.has(node.id)
               const isUserQuestion = node.id === "user-question"
               const isFlashing = flashingNodes.has(node.id)
               const isSelected = selectedAiProvider === node.id || selectedSearchEngines.includes(node.id)
@@ -1013,9 +1012,9 @@ export default function AnimatedDiagramCharts() {
               return (
                 <div
                   key={node.id}
-                  className={`absolute smooth-transition cursor-pointer node-container gpu-accelerated ${
+                  className={`absolute smooth-transition cursor-pointer node-container gpu-accelerated opacity-100 translate-y-0 ${
                     isUserQuestion ? "z-50" : hoveredNode === node.id ? "z-40 scale-105" : "z-20"
-                  } ${isAnimated ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"}`}
+                  }`}
                   style={{
                     left: node.x,
                     top: node.y,
@@ -1028,9 +1027,7 @@ export default function AnimatedDiagramCharts() {
                     // Special styling for user question with typed text - highest z-index
                     <div className="relative">
                       <div
-                        className={`w-80 h-12 rounded-lg bg-zinc-900 border border-zinc-700 flex items-center justify-start px-4 text-white transform transition-all duration-300 ease-out hover:border-white hover:shadow-lg hover:shadow-white/20 ${
-                          isAnimated ? "animate-fadeInUp" : ""
-                        } ${hoveredNode === node.id ? "animate-nodeGlow border-white" : ""}`}
+                        className={`w-80 h-12 rounded-lg bg-zinc-900 border border-zinc-700 flex items-center justify-start px-4 text-white transform transition-all duration-300 ease-out hover:border-white hover:shadow-lg hover:shadow-white/20 ${hoveredNode === node.id ? "animate-nodeGlow border-white" : ""}`}
                         style={{
                           backdropFilter: 'blur(8px)',
                           backgroundColor: 'rgba(24, 24, 27, 0.95)',
@@ -1048,14 +1045,12 @@ export default function AnimatedDiagramCharts() {
                     <div
                       className={`w-12 h-12 rounded-lg bg-zinc-900 border flex items-center justify-center text-white transform transition-all duration-300 ease-out hover:shadow-lg ${
                         isFlashing
-                          ? "animate-aiFlash border-yellow-400"
+                          ? "border-white shadow-white/30 animate-nodeGlow"
                           : isSelected
                             ? "border-green-400 shadow-green-400/20"
                             : hoveredNode === node.id
                               ? "border-white shadow-white/30 animate-nodeGlow"
                               : "border-zinc-700 hover:border-white hover:shadow-white/20"
-                      } ${
-                        isAnimated ? "animate-fadeInUp" : ""
                       }`}
                       style={{
                         animationDelay: `${index * 0.1}s`,
@@ -1136,31 +1131,29 @@ export default function AnimatedDiagramCharts() {
                   )}
 
                   <div
-                    className={`mt-2 text-center transition-all duration-500 ease-out ${isUserQuestion ? "w-80" : "w-16"} ${
+                    className={`mt-2 text-left transition-all duration-500 ease-out ${isUserQuestion ? "w-80" : "w-16"} ${
                       hoveredNode === node.id
                         ? "opacity-100 transform translate-y-0"
                         : "opacity-70 transform translate-y-1"
-                    }`}
+                    } relative`}
                   >
+                    {isSelected && !isUserQuestion && (
+                      <div className="absolute -left-3 top-0 w-2 h-2 bg-green-400 rounded-full animate-pulse"></div>
+                    )}
                     <h3
                       className={`font-medium text-xs leading-tight ${
-                        isFlashing ? "text-yellow-400" : isSelected ? "text-green-400" : "text-white"
+                        isFlashing ? "text-white" : isSelected ? "text-green-400" : "text-white"
                       }`}
                     >
                       {node.title}
                     </h3>
-                    {isSelected && !isUserQuestion && (
-                      <div className="absolute -bottom-1 left-1/2 transform -translate-x-1/2">
-                        <div className="w-2 h-2 bg-green-400 rounded-full animate-activeIndicator"></div>
-                      </div>
-                    )}
                   </div>
 
                   {!isUserQuestion && (
                     <div
                       className={`absolute -top-2 -right-2 w-4 h-4 bg-zinc-900 border rounded-full flex items-center justify-center ${
                         isFlashing
-                          ? "border-yellow-400 animate-badgeFlash"
+                          ? "border-white animate-badgeShimmer"
                           : isSelected
                             ? "border-green-400"
                             : "border-zinc-700 animate-badgeShimmer"
@@ -1168,7 +1161,7 @@ export default function AnimatedDiagramCharts() {
                     >
                       <span
                         className={`text-xs ${
-                          isFlashing ? "text-yellow-400" : isSelected ? "text-green-400" : "text-zinc-400"
+                          isFlashing ? "text-white" : isSelected ? "text-green-400" : "text-zinc-400"
                         }`}
                       >
                         {node.level}
@@ -1322,13 +1315,12 @@ export default function AnimatedDiagramCharts() {
 
             {/* Core Process Nodes positioned on grid */}
             {coreProcessNodes.map((node, index) => {
-              const isAnimated = coreProcessAnimatedNodes.has(node.id)
               return (
                 <div
                   key={node.id}
-                  className={`absolute transition-all duration-300 ease-out cursor-pointer node-container ${
+                  className={`absolute transition-all duration-300 ease-out cursor-pointer node-container opacity-100 translate-y-0 ${
                     hoveredNode === node.id ? "scale-105 z-30" : "z-15"
-                  } ${isAnimated ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"}`}
+                  }`}
                   style={{
                     left: node.x,
                     top: node.y,
@@ -1338,9 +1330,7 @@ export default function AnimatedDiagramCharts() {
                   onMouseLeave={() => handleNodeHover(null)}
                 >
                   <div
-                    className={`w-16 h-16 rounded-lg bg-zinc-900 border border-zinc-700 flex items-center justify-center text-white transform transition-all duration-300 ease-out hover:border-white hover:shadow-lg hover:shadow-white/20 ${
-                      isAnimated ? "animate-fadeInUp" : ""
-                    } ${hoveredNode === node.id ? "animate-nodeGlow border-white" : ""}`}
+                    className={`w-16 h-16 rounded-lg bg-zinc-900 border border-zinc-700 flex items-center justify-center text-white transform transition-all duration-300 ease-out hover:border-white hover:shadow-lg hover:shadow-white/20 ${hoveredNode === node.id ? "animate-nodeGlow border-white" : ""}`}
                     style={{
                       animationDelay: `${2.8 + index * 0.12}s`,
                       willChange: 'transform, opacity',
@@ -1349,12 +1339,15 @@ export default function AnimatedDiagramCharts() {
                     {node.icon}
                   </div>
                   <div
-                    className={`mt-2 text-center transition-all duration-500 ease-out w-20 ${
+                    className={`mt-2 text-left transition-all duration-500 ease-out w-20 ${
                       hoveredNode === node.id
                         ? "opacity-100 transform translate-y-0"
                         : "opacity-70 transform translate-y-1"
-                    }`}
+                    } relative`}
                   >
+                    {coreProcessAnimatedNodes.has(node.id) && (
+                      <div className="absolute -left-3 top-0 w-2 h-2 bg-green-400 rounded-full animate-pulse"></div>
+                    )}
                     <h3 className="font-medium text-white text-xs leading-tight">{node.title}</h3>
                   </div>
                   <div className="absolute -top-2 -right-2 w-5 h-5 bg-zinc-900 border border-zinc-700 rounded-full flex items-center justify-center animate-badgeShimmer">
@@ -1413,7 +1406,7 @@ export default function AnimatedDiagramCharts() {
                 <linearGradient id="connectionShimmer" x1="0%" y1="0%" x2="100%" y2="0%">
                   <stop offset="0%" stopColor="transparent" />
                   <stop offset="30%" stopColor="transparent" />
-                  <stop offset="40%" stopColor="#f59e0b" stopOpacity="0.3" />
+                  <stop offset="40%" stopColor="#3b82f6" stopOpacity="0.3" />
                   <stop offset="50%" stopColor="#ffffff" stopOpacity="0.9" />
                   <stop offset="60%" stopColor="#8b5cf6" stopOpacity="0.3" />
                   <stop offset="70%" stopColor="transparent" />
@@ -1486,7 +1479,7 @@ export default function AnimatedDiagramCharts() {
                           fill="none"
                           opacity="0.8"
                         />
-                        <circle r="2" fill="#f59e0b" opacity="0.7">
+                        <circle r="2" fill="#3b82f6" opacity="0.7">
                           <animateMotion dur="2.7s" repeatCount="indefinite" path={path} />
                         </circle>
                         <circle r="1.5" fill="#ffffff" opacity="0.9">
@@ -1504,13 +1497,12 @@ export default function AnimatedDiagramCharts() {
 
             {/* Nodes positioned on grid */}
             {nodes.map((node, index) => {
-              const isAnimated = animatedNodes.has(node.id)
               return (
                 <div
                   key={node.id}
-                  className={`absolute transition-all duration-300 ease-out cursor-pointer node-container ${
+                  className={`absolute transition-all duration-300 ease-out cursor-pointer node-container opacity-100 translate-y-0 ${
                     hoveredNode === node.id ? "scale-105 z-30" : "z-15"
-                  } ${isAnimated ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"}`}
+                  }`}
                   style={{
                     left: node.x,
                     top: node.y,
@@ -1520,9 +1512,7 @@ export default function AnimatedDiagramCharts() {
                   onMouseLeave={() => handleNodeHover(null)}
                 >
                   <div
-                    className={`w-16 h-16 rounded-lg bg-zinc-900 border border-zinc-700 flex items-center justify-center text-white transform transition-all duration-300 ease-out hover:border-white hover:shadow-lg hover:shadow-white/20 ${
-                      isAnimated ? "animate-fadeInUp" : ""
-                    } ${hoveredNode === node.id ? "animate-nodeGlow border-white" : ""}`}
+                    className={`w-16 h-16 rounded-lg bg-zinc-900 border border-zinc-700 flex items-center justify-center text-white transform transition-all duration-300 ease-out hover:border-white hover:shadow-lg hover:shadow-white/20 ${hoveredNode === node.id ? "animate-nodeGlow border-white" : ""}`}
                     style={{
                       animationDelay: `${index * 0.15}s`,
                       willChange: 'transform, opacity',
@@ -1531,12 +1521,15 @@ export default function AnimatedDiagramCharts() {
                     {node.icon}
                   </div>
                   <div
-                    className={`mt-2 text-center transition-all duration-500 ease-out w-20 ${
+                    className={`mt-2 text-left transition-all duration-500 ease-out w-20 ${
                       hoveredNode === node.id
                         ? "opacity-100 transform translate-y-0"
                         : "opacity-70 transform translate-y-1"
-                    }`}
+                    } relative`}
                   >
+                    {seoAnimatedNodes.has(node.id) && (
+                      <div className="absolute -left-3 top-0 w-2 h-2 bg-green-400 rounded-full animate-pulse"></div>
+                    )}
                     <h3 className="font-medium text-white text-xs leading-tight">{node.title}</h3>
                   </div>
                   <div className="absolute -top-2 -right-2 w-5 h-5 bg-zinc-900 border border-zinc-700 rounded-full flex items-center justify-center animate-badgeShimmer">
@@ -1675,13 +1668,12 @@ export default function AnimatedDiagramCharts() {
 
             {/* Nodes positioned on grid */}
             {seoAgentNodes.map((node, index) => {
-              const isAnimated = seoAgentAnimatedNodes.has(node.id)
               return (
                 <div
                   key={node.id}
-                  className={`absolute transition-all duration-700 ease-out cursor-pointer ${
+                  className={`absolute transition-all duration-700 ease-out cursor-pointer opacity-100 translate-y-0 ${
                     hoveredNode === node.id ? "scale-110 z-20" : "z-10"
-                  } ${isAnimated ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"}`}
+                  }`}
                   style={{
                     left: node.x,
                     top: node.y,
@@ -1690,9 +1682,7 @@ export default function AnimatedDiagramCharts() {
                   onMouseLeave={() => setHoveredNode(null)}
                 >
                   <div
-                    className={`w-16 h-16 rounded-lg bg-zinc-900 border border-white flex items-center justify-center text-white transform transition-all duration-500 ease-out hover:border-zinc-300 hover:shadow-lg hover:shadow-white/20 ${
-                      isAnimated ? "animate-agentNodeShimmer" : ""
-                    } ${hoveredNode === node.id ? "animate-agentNodeGlow" : ""}`}
+                    className={`w-16 h-16 rounded-lg bg-zinc-900 border border-white flex items-center justify-center text-white transform transition-all duration-500 ease-out hover:border-zinc-300 hover:shadow-lg hover:shadow-white/20 ${hoveredNode === node.id ? "animate-agentNodeGlow" : ""}`}
                     style={{
                       animationDelay: `${9 + index * 0.2}s`,
                     }}
@@ -1700,12 +1690,15 @@ export default function AnimatedDiagramCharts() {
                     {node.icon}
                   </div>
                   <div
-                    className={`mt-2 text-center transition-all duration-500 ease-out w-20 ${
+                    className={`mt-2 text-left transition-all duration-500 ease-out w-20 ${
                       hoveredNode === node.id
                         ? "opacity-100 transform translate-y-0"
                         : "opacity-70 transform translate-y-1"
-                    }`}
+                    } relative`}
                   >
+                    {seoAgentAnimatedNodes.has(node.id) && (
+                      <div className="absolute -left-3 top-0 w-2 h-2 bg-green-400 rounded-full animate-pulse"></div>
+                    )}
                     <h3 className="font-medium text-white text-xs leading-tight">{node.title}</h3>
                   </div>
                   <div className="absolute -top-2 -right-2 w-5 h-5 bg-zinc-900 border border-white rounded-full flex items-center justify-center animate-agentBadgeShimmer">

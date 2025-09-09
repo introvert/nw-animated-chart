@@ -139,19 +139,19 @@ const config: Config = {
   			},
   			'aiFlash': {
   				'0%, 100%': {
-  					borderColor: 'rgb(250 204 21)',
-  					boxShadow: '0 0 8px rgba(250, 204, 21, 0.4)',
+  					borderColor: 'rgb(255 255 255)',
+  					boxShadow: '0 0 8px rgba(255, 255, 255, 0.4)',
   					transform: 'scale(1)'
   				},
   				'50%': {
-  					borderColor: 'rgb(250 204 21)',
-  					boxShadow: '0 0 16px rgba(250, 204, 21, 0.7)',
+  					borderColor: 'rgb(255 255 255)',
+  					boxShadow: '0 0 16px rgba(255, 255, 255, 0.7)',
   					transform: 'scale(1.03)'
   				}
   			},
   			'badgeFlash': {
-  				'0%, 100%': { borderColor: 'rgb(250 204 21)' },
-  				'50%': { borderColor: 'rgb(250 204 21)', boxShadow: '0 0 4px rgba(250, 204, 21, 0.4)' }
+  				'0%, 100%': { borderColor: 'rgb(255 255 255)' },
+  				'50%': { borderColor: 'rgb(255 255 255)', boxShadow: '0 0 4px rgba(255, 255, 255, 0.4)' }
   			},
   			'badgeShimmer': {
   				'0%': { borderColor: 'rgb(113 113 122)' },
