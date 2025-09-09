@@ -49,6 +49,7 @@ interface TooltipData {
   newPosition?: string
   status: "analyzing" | "complete" | "processing"
   change?: "up" | "down"
+  hasTargetIcon?: boolean
 }
 
 // SVG Logo Components
@@ -116,6 +117,15 @@ const UpArrowIcon = () => (
 const DownArrowIcon = () => (
   <svg width="12" height="12" viewBox="0 0 24 24" fill="none">
     <path d="M7 10l5 5 5-5" stroke="#ef4444" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+  </svg>
+)
+
+// Target achievement icon
+const TargetIcon = () => (
+  <svg width="12" height="12" viewBox="0 0 24 24" fill="none">
+    <circle cx="12" cy="12" r="10" stroke="#10b981" strokeWidth="2"/>
+    <circle cx="12" cy="12" r="6" stroke="#10b981" strokeWidth="2"/>
+    <circle cx="12" cy="12" r="2" fill="#10b981"/>
   </svg>
 )
 
@@ -482,8 +492,9 @@ const tooltipExamples = [
   },
   {
     content: "organic traffic +142%",
-    subContent: "🎯 target achieved",
+    subContent: "target achieved",
     status: "complete" as const,
+    hasTargetIcon: true,
   },
 ]
 
@@ -821,7 +832,13 @@ export default function AnimatedDiagramCharts() {
     const deltaX = toX - fromX
     const deltaY = toY - fromY
 
-    // Control points create a natural curve
+    // For same-level nodes (like user-question to perplexity), create a straight line
+    if (Math.abs(deltaY) < 10) {
+      // Create a simple straight line for horizontal connections
+      return `M ${fromX} ${fromY} L ${toX} ${toY}`
+    }
+
+    // Control points create a natural curve for different Y levels
     const cp1X = fromX + deltaX * 0.5
     const cp1Y = fromY
     const cp2X = fromX + deltaX * 0.5
@@ -993,12 +1010,13 @@ export default function AnimatedDiagramCharts() {
                     <path
                       d={path}
                       stroke={isActive ? "url(#bezierFlowGradient)" : "#71717a"}
-                      strokeWidth={isActive ? "2.5" : "1"}
+                      strokeWidth={isActive ? "2.5" : "1.5"}
                       fill="none"
                       markerEnd={isActive ? "url(#aiArrowhead)" : "url(#aiArrowheadDim)"}
                       filter={isActive ? "url(#aiConnectionGlow)" : "none"}
-                      opacity={isActive ? 1 : 0.3}
+                      opacity={isActive ? 1 : 0.4}
                       className={`transition-all duration-300 ease-out`}
+                      strokeLinecap="round"
                     />
                     {/* Shimmer overlay for active connections */}
                     {isActive && (
@@ -1181,47 +1199,40 @@ export default function AnimatedDiagramCharts() {
 
                   {/* Animated Tooltip for Search Engines */}
                   {isSearchEngine && tooltip && (
-                    <div className="absolute left-24 top-0 z-30 animate-tooltipSlideIn" style={{ minWidth: "220px" }}>
+                    <div className="absolute left-20 top-0 z-30 animate-tooltipSlideIn" style={{ minWidth: "180px" }}>
                       <div
-                        className={`bg-zinc-900 border rounded-lg p-4 shadow-xl animate-tooltipPulse ${
-                          tooltip.status === "analyzing"
-                            ? "border-blue-400 shadow-blue-400/30"
-                            : tooltip.status === "processing"
-                              ? "border-purple-400 shadow-purple-400/30"
-                              : "border-green-400 shadow-green-400/30"
-                        }`}
+                        className="bg-zinc-900 border border-zinc-700 rounded-lg p-3 shadow-lg animate-tooltipPulse"
                         style={{
-                          backdropFilter: 'blur(12px)',
-                          backgroundColor: 'rgba(24, 24, 27, 0.98)',
+                          backdropFilter: 'blur(8px)',
+                          backgroundColor: 'rgba(24, 24, 27, 0.95)',
                         }}
                       >
-                        <div className="text-white text-sm font-medium mb-2 animate-fadeIn">{tooltip.content}</div>
-                        <div className="flex items-center gap-2">
+                        <div className="text-white text-xs font-medium mb-1 animate-fadeIn">{tooltip.content}</div>
+                        <div className="flex items-center gap-1">
                           {tooltip.status === "complete" && tooltip.newPosition ? (
-                            <div className="flex items-center gap-2 animate-fadeIn">
-                              <span className="text-xs text-zinc-300">{tooltip.subContent}</span>
+                            <div className="flex items-center gap-1 animate-fadeIn">
+                              <span className="text-[10px] text-zinc-400">{tooltip.subContent}</span>
                               <div className="flex items-center gap-1">
-                                <span className={`text-xs font-bold ${
-                                  tooltip.change === "up" ? "text-green-400" : "text-red-400"
-                                }`}>
-                                  {tooltip.change === "up" ? "↗" : "↘"}
-                                </span>
-                                <span className="text-xs text-green-400 font-medium">{tooltip.newPosition}</span>
+                                {tooltip.change === "up" ? <UpArrowIcon /> : <DownArrowIcon />}
+                                <span className="text-[10px] text-green-400 font-medium">{tooltip.newPosition}</span>
                               </div>
                             </div>
                           ) : (
                             <div
-                              className={`text-xs animate-fadeIn ${
+                              className={`text-[10px] animate-fadeIn flex items-center gap-1 ${
                                 tooltip.status === "analyzing"
                                   ? "text-blue-300"
                                   : tooltip.status === "processing"
                                     ? "text-purple-300"
-                                    : "text-zinc-300"
+                                    : "text-zinc-400"
                               }`}
                             >
-                              {tooltip.subContent}
-                              {tooltip.status === "analyzing" && <span className="animate-pulse ml-1">...</span>}
-                              {tooltip.status === "processing" && <span className="animate-pulse ml-1">...</span>}
+                              {tooltip.hasTargetIcon && <TargetIcon />}
+                              <span>
+                                {tooltip.subContent}
+                                {tooltip.status === "analyzing" && <span className="animate-pulse ml-1">...</span>}
+                                {tooltip.status === "processing" && <span className="animate-pulse ml-1">...</span>}
+                              </span>
                             </div>
                           )}
                         </div>
