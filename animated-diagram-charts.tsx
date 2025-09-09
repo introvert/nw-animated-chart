@@ -1296,16 +1296,7 @@ export default function AnimatedDiagramCharts() {
                     </div>
                   )}
 
-                  <div
-                    className={`absolute top-6 -right-1 w-1 h-1 rounded-full opacity-40 ${
-                      isSelected ? "bg-green-400" : "bg-zinc-600"
-                    }`}
-                  />
-                  <div
-                    className={`absolute top-6 -left-1 w-1 h-1 rounded-full opacity-40 ${
-                      isSelected ? "bg-green-400" : "bg-zinc-600"
-                    }`}
-                  />
+
                 </div>
               )
             })}
@@ -1487,8 +1478,7 @@ export default function AnimatedDiagramCharts() {
                       <span className="text-[10px] text-white font-medium">{node.level}</span>
                     </div>
                   )}
-                  <div className="absolute top-8 -right-1 w-1.5 h-1.5 bg-zinc-600 rounded-full opacity-40" />
-                  <div className="absolute top-8 -left-1 w-1.5 h-1.5 bg-zinc-600 rounded-full opacity-40" />
+
                 </div>
               )
             })}
@@ -1676,8 +1666,7 @@ export default function AnimatedDiagramCharts() {
                       <span className="text-[10px] text-white font-medium">{node.level}</span>
                     </div>
                   )}
-                  <div className="absolute top-8 -right-1 w-1.5 h-1.5 bg-zinc-600 rounded-full opacity-40" />
-                  <div className="absolute top-8 -left-1 w-1.5 h-1.5 bg-zinc-600 rounded-full opacity-40" />
+
                 </div>
               )
             })}
@@ -1848,8 +1837,7 @@ export default function AnimatedDiagramCharts() {
                       <span className="text-[10px] text-white font-medium">{node.level}</span>
                     </div>
                   )}
-                  <div className="absolute top-8 -right-1 w-1.5 h-1.5 bg-white rounded-full opacity-40" />
-                  <div className="absolute top-8 -left-1 w-1.5 h-1.5 bg-white rounded-full opacity-40" />
+
                 </div>
               )
             })}
