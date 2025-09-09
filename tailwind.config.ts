@@ -187,6 +187,31 @@ const config: Config = {
   			'fadeIn': {
   				'0%': { opacity: '0' },
   				'100%': { opacity: '1' }
+  			},
+  			'gradientText': {
+  				'0%': {
+  					backgroundPosition: '0% 50%',
+  					backgroundImage: 'linear-gradient(90deg, #000000 0%, #ffffff 25%, #ffffff 50%, #000000 75%, #000000 100%)'
+  				},
+  				'50%': {
+  					backgroundPosition: '100% 50%',
+  					backgroundImage: 'linear-gradient(90deg, #000000 0%, #ffffff 25%, #ffffff 50%, #000000 75%, #000000 100%)'
+  				},
+  				'100%': {
+  					backgroundPosition: '200% 50%',
+  					backgroundImage: 'linear-gradient(90deg, #000000 0%, #ffffff 25%, #ffffff 50%, #000000 75%, #000000 100%)'
+  				}
+  			},
+  			'smoothGradientText': {
+  				'0%': {
+  					backgroundPosition: '0% 50%'
+  				},
+  				'50%': {
+  					backgroundPosition: '100% 50%'
+  				},
+  				'100%': {
+  					backgroundPosition: '200% 50%'
+  				}
   			}
   		},
   		animation: {
@@ -207,6 +232,8 @@ const config: Config = {
   			'progressBar': 'progressBar 1.2s ease-out',
   			'typingCursor': 'typingCursor 0.8s ease-in-out infinite',
   			'fadeIn': 'fadeIn 0.1s ease-out',
+  			'gradientText': 'gradientText 3s ease-in-out infinite',
+  			'smoothGradientText': 'smoothGradientText 4s ease-in-out infinite',
   			'gentleFloat': 'gentleFloat 2.5s ease-in-out infinite'
   		}
   	}

@@ -119,17 +119,18 @@ const DownArrowIcon = () => (
   </svg>
 )
 
-// Grid-based layout with increased spacing
-const GRID_SIZE = 120 // Grid unit size
-const START_X = 500 // Increased distance from input field
+// Responsive spacing system - easily adjustable
+const GRID_SIZE = 120 // Base grid unit size
 const INPUT_X = 80 // Input field position (left side)
+const START_X = 650 // Start position for other node groups
 const START_Y = 30 // Vertical position
 
 // AI Query Flow nodes - closer and evenly aligned
-const aiQueryNodes: Node[] = [
+// Create nodes with responsive spacing - this needs to be inside the component
+const createAiQueryNodes = (responsiveSpacing: { inputToAI: number; inputToSearch: number }): Node[] => [
   {
     id: "user-question",
-    x: INPUT_X + GRID_SIZE * 0.5, // More to the left
+    x: INPUT_X + GRID_SIZE * 0.5, // Keep input position the same
     y: START_Y + GRID_SIZE * 1.5,
     title: "User Question",
     icon: <MessageSquare className="w-4 h-4" />,
@@ -138,7 +139,7 @@ const aiQueryNodes: Node[] = [
   },
   {
     id: "openai",
-    x: INPUT_X + GRID_SIZE * 3.5,
+    x: INPUT_X + GRID_SIZE * responsiveSpacing.inputToAI, // Responsive spacing
     y: START_Y + GRID_SIZE * 0.8,
     title: "OpenAI",
     icon: <Brain className="w-4 h-4" />,
@@ -147,7 +148,7 @@ const aiQueryNodes: Node[] = [
   },
   {
     id: "perplexity",
-    x: INPUT_X + GRID_SIZE * 3.5,
+    x: INPUT_X + GRID_SIZE * responsiveSpacing.inputToAI, // Responsive spacing
     y: START_Y + GRID_SIZE * 1.5,
     title: "Perplexity",
     icon: <Zap className="w-4 h-4" />,
@@ -156,7 +157,7 @@ const aiQueryNodes: Node[] = [
   },
   {
     id: "google-ai",
-    x: INPUT_X + GRID_SIZE * 3.5,
+    x: INPUT_X + GRID_SIZE * responsiveSpacing.inputToAI, // Responsive spacing
     y: START_Y + GRID_SIZE * 2.2,
     title: "Google AI",
     icon: <Bot className="w-4 h-4" />,
@@ -165,7 +166,7 @@ const aiQueryNodes: Node[] = [
   },
   {
     id: "google-search",
-    x: INPUT_X + GRID_SIZE * 6,
+    x: INPUT_X + GRID_SIZE * responsiveSpacing.inputToSearch, // Responsive spacing
     y: START_Y + GRID_SIZE * 0.5,
     title: "Google",
     icon: <GoogleLogo />,
@@ -174,7 +175,7 @@ const aiQueryNodes: Node[] = [
   },
   {
     id: "bing",
-    x: INPUT_X + GRID_SIZE * 6,
+    x: INPUT_X + GRID_SIZE * responsiveSpacing.inputToSearch, // Responsive spacing
     y: START_Y + GRID_SIZE * 1.2,
     title: "Bing",
     icon: <BingLogo />,
@@ -183,7 +184,7 @@ const aiQueryNodes: Node[] = [
   },
   {
     id: "youtube",
-    x: INPUT_X + GRID_SIZE * 6,
+    x: INPUT_X + GRID_SIZE * responsiveSpacing.inputToSearch, // Responsive spacing
     y: START_Y + GRID_SIZE * 1.9,
     title: "YouTube",
     icon: <YouTubeLogo />,
@@ -192,7 +193,7 @@ const aiQueryNodes: Node[] = [
   },
   {
     id: "google-maps",
-    x: INPUT_X + GRID_SIZE * 6,
+    x: INPUT_X + GRID_SIZE * responsiveSpacing.inputToSearch, // Responsive spacing
     y: START_Y + GRID_SIZE * 2.6,
     title: "Google Maps",
     icon: <GoogleMapsLogo />,
@@ -505,12 +506,51 @@ export default function AnimatedDiagramCharts() {
   const [flashingNodes, setFlashingNodes] = useState<Set<string>>(new Set())
   const [cycleCount, setCycleCount] = useState(0)
   const [activeTooltips, setActiveTooltips] = useState<Map<string, TooltipData>>(new Map())
+  const [screenWidth, setScreenWidth] = useState(typeof window !== 'undefined' ? window.innerWidth : 1200)
+
+  // Responsive spacing hook
+  useEffect(() => {
+    const handleResize = () => {
+      setScreenWidth(window.innerWidth)
+    }
+
+    window.addEventListener('resize', handleResize)
+    return () => window.removeEventListener('resize', handleResize)
+  }, [])
+
+  // Adjust spacing based on screen width
+  const getResponsiveSpacing = () => {
+    if (screenWidth < 1024) {
+      // Small screens - tighter spacing
+      return {
+        inputToAI: 3.2,
+        inputToSearch: 5.5
+      }
+    } else if (screenWidth < 1440) {
+      // Medium screens - balanced spacing
+      return {
+        inputToAI: 4.2,
+        inputToSearch: 6.8
+      }
+    } else {
+      // Large screens - more spacious
+      return {
+        inputToAI: 4.8,
+        inputToSearch: 7.5
+      }
+    }
+  }
+
+  const responsiveSpacing = getResponsiveSpacing()
+
+  // Create responsive nodes based on screen size
+  const aiQueryNodes = useMemo(() => createAiQueryNodes(responsiveSpacing), [responsiveSpacing])
 
   // Memoize expensive calculations for better performance
   const memoizedNodes = useMemo(() => nodes, [])
   const memoizedConnections = useMemo(() => connections, [])
   const memoizedCoreProcessNodes = useMemo(() => coreProcessNodes, [])
-  const memoizedAiQueryNodes = useMemo(() => aiQueryNodes, [])
+  const memoizedAiQueryNodes = useMemo(() => aiQueryNodes, [aiQueryNodes])
 
   // Optimized hover handlers to prevent unnecessary re-renders
   const handleNodeHover = useCallback((nodeId: string | null) => {
@@ -535,7 +575,7 @@ export default function AnimatedDiagramCharts() {
 
     let currentQuestionIndex = 0
     const aiProviders = ["openai", "perplexity", "google-ai"]
-    const searchEngines = ["google-search", "bing", "yahoo", "google-maps"]
+    const searchEngines = ["google-search", "bing", "youtube", "google-maps"]
 
     // Show all AI nodes immediately
     const allAiNodes = aiQueryNodes.map((node) => node.id)
@@ -1092,7 +1132,7 @@ export default function AnimatedDiagramCharts() {
                 >
                   {isUserQuestion ? (
                     // Special styling for user question with typed text - highest z-index
-                    <div className="relative">
+                    <div className="relative">{/* Removed icon from here */}
                       <div
                         className={`w-80 h-12 rounded-lg bg-zinc-900 border border-zinc-700 flex items-center justify-start px-4 text-white transform transition-all duration-300 ease-out hover:border-white hover:shadow-lg hover:shadow-white/20 ${hoveredNode === node.id ? "animate-nodeGlow border-white" : ""}`}
                         style={{
@@ -1100,9 +1140,20 @@ export default function AnimatedDiagramCharts() {
                           backgroundColor: 'rgba(24, 24, 27, 0.95)',
                         }}
                       >
-                        <MessageSquare className="w-4 h-4 mr-3 flex-shrink-0 text-zinc-400" />
-                        <span className="text-sm font-mono">
-                          <span className="animate-fadeIn">{typedText}</span>
+                        <span className="text-sm font-mono text-left">
+                          <span
+                            className="animate-smoothGradientText"
+                            style={{
+                              backgroundImage: 'linear-gradient(90deg, #9ca3af 0%, #ffffff 30%, #ffffff 70%, #9ca3af 100%)',
+                              backgroundSize: '200% 100%',
+                              backgroundClip: 'text',
+                              WebkitBackgroundClip: 'text',
+                              color: 'transparent',
+                              WebkitTextFillColor: 'transparent'
+                            }}
+                          >
+                            {typedText}
+                          </span>
                           {isTyping && <span className="animate-typingCursor text-white font-thin">|</span>}
                         </span>
                       </div>
@@ -1218,7 +1269,8 @@ export default function AnimatedDiagramCharts() {
                     {isSelected && !isUserQuestion && (
                       <div className="absolute -left-3 top-1/2 -translate-y-1/2 w-2 h-2 bg-green-400 rounded-full animate-pulse"></div>
                     )}
-                    <h3 className="font-medium text-xs leading-tight text-white">
+                    <h3 className="font-medium text-xs leading-tight text-white flex items-center gap-1">
+                      {isUserQuestion && <MessageSquare className="w-3 h-3" />}
                       {node.title}
                     </h3>
                   </div>
