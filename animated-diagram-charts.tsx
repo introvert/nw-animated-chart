@@ -46,7 +46,9 @@ interface TooltipData {
   id: string
   content: string
   subContent?: string
+  newPosition?: string
   status: "analyzing" | "complete" | "processing"
+  change?: "up" | "down"
 }
 
 // SVG Logo Components
@@ -101,6 +103,19 @@ const YouTubeLogo = () => (
       fill="#FF0000"
     />
     <path d="M9.545 15.568V8.432L15.818 12l-6.273 3.568z" fill="#FFFFFF"/>
+  </svg>
+)
+
+// Change indicator icons
+const UpArrowIcon = () => (
+  <svg width="12" height="12" viewBox="0 0 24 24" fill="none">
+    <path d="M7 14l5-5 5 5" stroke="#10b981" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+  </svg>
+)
+
+const DownArrowIcon = () => (
+  <svg width="12" height="12" viewBox="0 0 24 24" fill="none">
+    <path d="M7 10l5 5 5-5" stroke="#ef4444" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
   </svg>
 )
 
@@ -421,7 +436,7 @@ const seoAgentConnections: Connection[] = [
   { from: "content-scan", to: "recommendations", delay: 2.1 },
 ]
 
-// Tooltip content examples
+// Tooltip content examples - focus on up changes with SVG icons
 const tooltipExamples = [
   {
     content: "best CRM tool Finland",
@@ -429,9 +444,11 @@ const tooltipExamples = [
     status: "analyzing" as const,
   },
   {
-    content: "position 5 gained 28 clicks",
-    subContent: "↗ +15% CTR improvement",
+    content: "best CRM tool Finland",
+    subContent: "Position 8",
+    newPosition: "2",
     status: "complete" as const,
+    change: "up" as const,
   },
   {
     content: "HubSpot vs Salesforce",
@@ -439,9 +456,11 @@ const tooltipExamples = [
     status: "processing" as const,
   },
   {
-    content: "rank #3 for 'CRM software'",
-    subContent: "📈 moved up 2 positions",
+    content: "SaaS project management",
+    subContent: "Position 12",
+    newPosition: "3",
     status: "complete" as const,
+    change: "up" as const,
   },
   {
     content: "Finnish market analysis",
@@ -449,9 +468,11 @@ const tooltipExamples = [
     status: "analyzing" as const,
   },
   {
-    content: "found 47 relevant results",
-    subContent: "💡 3 new opportunities",
+    content: "cloud storage solutions",
+    subContent: "Position 15",
+    newPosition: "4",
     status: "complete" as const,
+    change: "up" as const,
   },
   {
     content: "keyword difficulty: 65%",
@@ -510,15 +531,22 @@ export default function AnimatedDiagramCharts() {
     const allAiNodes = aiQueryNodes.map((node) => node.id)
     setAiQueryAnimatedNodes(new Set(allAiNodes))
 
-    // Start typing animation
+    // Start typing animation - faster and more natural
     setIsTyping(true)
     let currentIndex = 0
-    const typingInterval = setInterval(() => {
+
+    const typeNextCharacter = () => {
       if (currentIndex <= fullText.length) {
         setTypedText(fullText.slice(0, currentIndex))
         currentIndex++
+
+        // Add slight random variation to typing speed for more natural feel
+        const baseDelay = 40 // Base typing speed (was 50ms)
+        const randomVariation = Math.random() * 30 // 0-30ms variation
+        const delay = baseDelay + randomVariation
+
+        setTimeout(typeNextCharacter, delay)
       } else {
-        clearInterval(typingInterval)
         setIsTyping(false)
 
         // Start the cycling animation after typing is complete
@@ -564,7 +592,9 @@ export default function AnimatedDiagramCharts() {
                           id: engine,
                           content: randomTooltip.content,
                           subContent: randomTooltip.subContent,
+                          newPosition: randomTooltip.newPosition,
                           status: randomTooltip.status,
+                          change: randomTooltip.change,
                         }),
                       ),
                   )
@@ -580,7 +610,9 @@ export default function AnimatedDiagramCharts() {
                               id: engine,
                               content: completeTooltip.content,
                               subContent: completeTooltip.subContent,
+                              newPosition: completeTooltip.newPosition,
                               status: completeTooltip.status,
+                              change: completeTooltip.change,
                             }),
                           ),
                       )
@@ -614,7 +646,10 @@ export default function AnimatedDiagramCharts() {
         // Cleanup interval on unmount
         return () => clearInterval(cyclingInterval)
       }
-    }, 100)
+    }
+
+    // Start the typing animation
+    typeNextCharacter()
 
     // Continue with other sections...
     // Animate nodes first with faster, smoother timing
@@ -1047,7 +1082,7 @@ export default function AnimatedDiagramCharts() {
                         <MessageSquare className="w-4 h-4 mr-3 flex-shrink-0 text-zinc-400" />
                         <span className="text-sm font-mono">
                           {typedText}
-                          {isTyping && <span className="animate-pulse text-white">|</span>}
+                          {isTyping && <span className="animate-typingCursor text-white font-thin">|</span>}
                         </span>
                       </div>
                     </div>
@@ -1097,18 +1132,29 @@ export default function AnimatedDiagramCharts() {
                           <div className="w-4 h-4">{node.icon}</div>
                         </div>
                         <div className="text-white text-sm font-medium mb-1">{tooltip.content}</div>
-                        <div
-                          className={`text-xs ${
-                            tooltip.status === "analyzing"
-                              ? "text-blue-300"
-                              : tooltip.status === "processing"
-                                ? "text-purple-300"
-                                : "text-zinc-300"
-                          }`}
-                        >
-                          {tooltip.subContent}
-                          {tooltip.status === "analyzing" && <span className="animate-pulse">...</span>}
-                          {tooltip.status === "processing" && <span className="animate-pulse">...</span>}
+                        <div className="flex items-center gap-1">
+                          {tooltip.status === "complete" && tooltip.newPosition ? (
+                            <>
+                              <span className="text-xs text-white">{tooltip.subContent}</span>
+                              {tooltip.change === "up" && <UpArrowIcon />}
+                              {tooltip.change === "down" && <DownArrowIcon />}
+                              <span className="text-xs text-green-400 font-medium">{tooltip.newPosition}</span>
+                            </>
+                          ) : (
+                            <div
+                              className={`text-xs ${
+                                tooltip.status === "analyzing"
+                                  ? "text-blue-300"
+                                  : tooltip.status === "processing"
+                                    ? "text-purple-300"
+                                    : "text-zinc-300"
+                              }`}
+                            >
+                              {tooltip.subContent}
+                              {tooltip.status === "analyzing" && <span className="animate-pulse">...</span>}
+                              {tooltip.status === "processing" && <span className="animate-pulse">...</span>}
+                            </div>
+                          )}
                         </div>
                         {tooltip.status === "analyzing" && (
                           <div className="mt-2 w-full bg-zinc-800 rounded-full h-1">

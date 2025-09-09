@@ -179,6 +179,10 @@ const config: Config = {
   			'gentleFloat': {
   				'0%, 100%': { transform: 'translateY(0px)' },
   				'50%': { transform: 'translateY(-2px)' }
+  			},
+  			'typingCursor': {
+  				'0%, 50%': { opacity: '1' },
+  				'51%, 100%': { opacity: '0' }
   			}
   		},
   		animation: {
@@ -197,7 +201,7 @@ const config: Config = {
   			'activeIndicator': 'activeIndicator 0.8s ease-in-out infinite',
   			'slideInRight': 'slideInRight 0.2s cubic-bezier(0.25, 0.46, 0.45, 0.94)',
   			'progressBar': 'progressBar 1.2s ease-out',
-  			'smoothBounce': 'smoothBounce 0.4s ease-in-out',
+  			'typingCursor': 'typingCursor 1s ease-in-out infinite',
   			'gentleFloat': 'gentleFloat 2.5s ease-in-out infinite'
   		}
   	}
