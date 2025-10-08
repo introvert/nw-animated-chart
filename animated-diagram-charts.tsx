@@ -26,31 +26,28 @@ import {
   Play,
 } from "lucide-react"
 
-interface Node {
-  id: string
-  x: number
-  y: number
-  title: string
-  icon: React.ReactNode
-  level: number
-  description: string
-}
+// Import optimized components and utilities
+import {
+  MemoizedNode,
+  MemoizedConnection,
+  MemoizedTypingText,
+  useBatchedStateUpdates,
+  useOptimizedHover,
+  type GenericNode,
+  type GenericConnection,
+  type TooltipData
+} from "./components/optimized-animation-components"
+import {
+  usePerformanceMonitor,
+  useOptimizedState,
+  useThrottledCallback,
+  performanceUtils
+} from "./hooks/use-performance-monitor"
 
-interface Connection {
-  from: string
-  to: string
-  delay: number
-}
-
-interface TooltipData {
-  id: string
-  content: string
-  subContent?: string
-  newPosition?: string
-  status: "analyzing" | "complete" | "processing"
-  change?: "up" | "down"
-  hasTargetIcon?: boolean
-}
+// Using generic interfaces from optimized components
+// Legacy interfaces kept for backward compatibility
+interface Node extends GenericNode {}
+interface Connection extends GenericConnection {}
 
 // SVG Logo Components
 const GoogleLogo = () => (
@@ -135,21 +132,21 @@ const INPUT_X = 80 // Input field position (left side)
 const START_X = 650 // Start position for other node groups
 const START_Y = 30 // Vertical position
 
-// AI Query Flow nodes - closer and evenly aligned
+// Generic Query Flow nodes - closer and evenly aligned
 // Create nodes with responsive spacing - this needs to be inside the component
-const createAiQueryNodes = (responsiveSpacing: { inputToAI: number; inputToSearch: number }): Node[] => [
+const createQueryNodes = (responsiveSpacing: { inputToProcessor: number; inputToTools: number }): Node[] => [
   {
     id: "user-question",
     x: INPUT_X + GRID_SIZE * 0.5, // Keep input position the same
     y: START_Y + GRID_SIZE * 1.5,
-    title: "User Question",
+    title: "User Query",
     icon: <MessageSquare className="w-4 h-4" />,
     level: 0,
     description: "Query Input",
   },
   {
-    id: "openai",
-    x: INPUT_X + GRID_SIZE * responsiveSpacing.inputToAI, // Responsive spacing
+    id: "processor-1",
+    x: INPUT_X + GRID_SIZE * responsiveSpacing.inputToProcessor, // Responsive spacing
     y: START_Y + GRID_SIZE * 0.8,
     title: "OpenAI",
     icon: <Brain className="w-4 h-4" />,
@@ -157,8 +154,8 @@ const createAiQueryNodes = (responsiveSpacing: { inputToAI: number; inputToSearc
     description: "AI Processing",
   },
   {
-    id: "perplexity",
-    x: INPUT_X + GRID_SIZE * responsiveSpacing.inputToAI, // Responsive spacing
+    id: "processor-2",
+    x: INPUT_X + GRID_SIZE * responsiveSpacing.inputToProcessor, // Responsive spacing
     y: START_Y + GRID_SIZE * 1.5,
     title: "Perplexity",
     icon: <Zap className="w-4 h-4" />,
@@ -166,8 +163,8 @@ const createAiQueryNodes = (responsiveSpacing: { inputToAI: number; inputToSearc
     description: "AI Search",
   },
   {
-    id: "google-ai",
-    x: INPUT_X + GRID_SIZE * responsiveSpacing.inputToAI, // Responsive spacing
+    id: "processor-3",
+    x: INPUT_X + GRID_SIZE * responsiveSpacing.inputToProcessor, // Responsive spacing
     y: START_Y + GRID_SIZE * 2.2,
     title: "Google AI",
     icon: <Bot className="w-4 h-4" />,
@@ -175,8 +172,8 @@ const createAiQueryNodes = (responsiveSpacing: { inputToAI: number; inputToSearc
     description: "AI Assistant",
   },
   {
-    id: "google-search",
-    x: INPUT_X + GRID_SIZE * responsiveSpacing.inputToSearch, // Responsive spacing
+    id: "tool-1",
+    x: INPUT_X + GRID_SIZE * responsiveSpacing.inputToTools, // Responsive spacing
     y: START_Y + GRID_SIZE * 0.5,
     title: "Google",
     icon: <GoogleLogo />,
@@ -184,8 +181,8 @@ const createAiQueryNodes = (responsiveSpacing: { inputToAI: number; inputToSearc
     description: "Search Engine",
   },
   {
-    id: "bing",
-    x: INPUT_X + GRID_SIZE * responsiveSpacing.inputToSearch, // Responsive spacing
+    id: "tool-2",
+    x: INPUT_X + GRID_SIZE * responsiveSpacing.inputToTools, // Responsive spacing
     y: START_Y + GRID_SIZE * 1.2,
     title: "Bing",
     icon: <BingLogo />,
@@ -193,8 +190,8 @@ const createAiQueryNodes = (responsiveSpacing: { inputToAI: number; inputToSearc
     description: "Search Engine",
   },
   {
-    id: "youtube",
-    x: INPUT_X + GRID_SIZE * responsiveSpacing.inputToSearch, // Responsive spacing
+    id: "tool-3",
+    x: INPUT_X + GRID_SIZE * responsiveSpacing.inputToTools, // Responsive spacing
     y: START_Y + GRID_SIZE * 1.9,
     title: "YouTube",
     icon: <YouTubeLogo />,
@@ -202,8 +199,8 @@ const createAiQueryNodes = (responsiveSpacing: { inputToAI: number; inputToSearc
     description: "Video Search",
   },
   {
-    id: "google-maps",
-    x: INPUT_X + GRID_SIZE * responsiveSpacing.inputToSearch, // Responsive spacing
+    id: "tool-4",
+    x: INPUT_X + GRID_SIZE * responsiveSpacing.inputToTools, // Responsive spacing
     y: START_Y + GRID_SIZE * 2.6,
     title: "Google Maps",
     icon: <GoogleMapsLogo />,
@@ -501,93 +498,115 @@ const tooltipExamples = [
 ]
 
 export default function AnimatedDiagramCharts() {
-  const [animatedConnections, setAnimatedConnections] = useState<Set<string>>(new Set())
+  // Initialize performance monitoring
+  const { metrics, isMonitoring } = usePerformanceMonitor()
+  const { batchStateUpdate } = useBatchedStateUpdates()
+
+  // Get optimal settings based on device capabilities (client-side only)
+  const [optimalSettings, setOptimalSettings] = useState({
+    enableAnimations: true,
+    animationDuration: 300,
+    staggerDelay: 100,
+    enableParticles: false,
+    enableBlur: false,
+    maxConcurrentAnimations: 10
+  })
+
+  useEffect(() => {
+    // Only run on client side to avoid SSR issues
+    setOptimalSettings(performanceUtils.getOptimalSettings())
+  }, [])
+
+  // Optimized state management with generic naming
+  const [animatedConnections, setAnimatedConnections] = useOptimizedState<Set<string>>(new Set())
   const [hoveredNode, setHoveredNode] = useState<string | null>(null)
-  const [animatedNodes, setAnimatedNodes] = useState<Set<string>>(new Set())
-  const [coreProcessAnimatedConnections, setCoreProcessAnimatedConnections] = useState<Set<string>>(new Set())
-  const [coreProcessAnimatedNodes, setCoreProcessAnimatedNodes] = useState<Set<string>>(new Set())
-  const [seoAnimatedConnections, setSeoAnimatedConnections] = useState<Set<string>>(new Set())
-  const [seoAnimatedNodes, setSeoAnimatedNodes] = useState<Set<string>>(new Set())
-  const [seoAgentAnimatedConnections, setSeoAgentAnimatedConnections] = useState<Set<string>>(new Set())
-  const [seoAgentAnimatedNodes, setSeoAgentAnimatedNodes] = useState<Set<string>>(new Set())
-  const [aiQueryAnimatedConnections, setAiQueryAnimatedConnections] = useState<Set<string>>(new Set())
-  const [aiQueryAnimatedNodes, setAiQueryAnimatedNodes] = useState<Set<string>>(new Set())
+  const [animatedNodes, setAnimatedNodes] = useOptimizedState<Set<string>>(new Set())
+
+  // Generic process states (renamed from domain-specific)
+  const [processAnimatedConnections, setProcessAnimatedConnections] = useOptimizedState<Set<string>>(new Set())
+  const [processAnimatedNodes, setProcessAnimatedNodes] = useOptimizedState<Set<string>>(new Set())
+  const [toolSuiteAnimatedConnections, setToolSuiteAnimatedConnections] = useOptimizedState<Set<string>>(new Set())
+  const [toolSuiteAnimatedNodes, setToolSuiteAnimatedNodes] = useOptimizedState<Set<string>>(new Set())
+  const [agentAnimatedConnections, setAgentAnimatedConnections] = useOptimizedState<Set<string>>(new Set())
+  const [agentAnimatedNodes, setAgentAnimatedNodes] = useOptimizedState<Set<string>>(new Set())
+
+  // Query flow states (renamed from AI-specific)
+  const [queryAnimatedConnections, setQueryAnimatedConnections] = useState<Set<string>>(new Set())
+  const [queryAnimatedNodes, setQueryAnimatedNodes] = useOptimizedState<Set<string>>(new Set())
   const [typedText, setTypedText] = useState("")
   const [isTyping, setIsTyping] = useState(false)
   const [showGradient, setShowGradient] = useState(false)
   const [gradientKey, setGradientKey] = useState(0)
-  const [activeNodes, setActiveNodes] = useState<Set<string>>(new Set())
-  const [fadingNodes, setFadingNodes] = useState<Set<string>>(new Set())
-  const [selectedAiProvider, setSelectedAiProvider] = useState<string | null>(null)
-  const [selectedSearchEngines, setSelectedSearchEngines] = useState<string[]>([])
-  const [flashingNodes, setFlashingNodes] = useState<Set<string>>(new Set())
+  const [activeNodes, setActiveNodes] = useOptimizedState<Set<string>>(new Set())
+  const [fadingNodes, setFadingNodes] = useOptimizedState<Set<string>>(new Set())
+  const [selectedProcessor, setSelectedProcessor] = useState<string | null>(null)
+  const [selectedTools, setSelectedTools] = useState<string[]>([])
+  const [flashingNodes, setFlashingNodes] = useOptimizedState<Set<string>>(new Set())
   const [cycleCount, setCycleCount] = useState(0)
   const [activeTooltips, setActiveTooltips] = useState<Map<string, TooltipData>>(new Map())
 
 
   // Fixed spacing - let browser handle responsiveness
-  const fixedSpacing = { inputToAI: 4.5, inputToSearch: 7.0 }
-  const aiQueryNodes = useMemo(() => createAiQueryNodes(fixedSpacing), [])
+  const fixedSpacing = { inputToProcessor: 4.5, inputToTools: 7.0 }
+  const queryNodes = useMemo(() => createQueryNodes(fixedSpacing), [])
 
-  // Define arrays at component level for access in animation events
-  const aiProviders = ["openai", "perplexity", "google-ai"]
-  const searchEngines = ["google-search", "bing", "youtube", "google-maps"]
+  // Define arrays at component level for access in animation events - generic naming but original IDs
+  const processors = ["processor-1", "processor-2", "processor-3"]
+  const tools = ["tool-1", "tool-2", "tool-3", "tool-4"]
 
   // Memoize expensive calculations for better performance
   const memoizedNodes = useMemo(() => nodes, [])
   const memoizedConnections = useMemo(() => connections, [])
-  const memoizedCoreProcessNodes = useMemo(() => coreProcessNodes, [])
-  const memoizedAiQueryNodes = useMemo(() => aiQueryNodes, [aiQueryNodes])
+  const memoizedProcessNodes = useMemo(() => coreProcessNodes, [])
+  const memoizedQueryNodes = useMemo(() => queryNodes, [queryNodes])
 
-  // Optimized hover handlers to prevent unnecessary re-renders
-  const handleNodeHover = useCallback((nodeId: string | null) => {
+  // Optimized hover handlers with throttling to prevent excessive re-renders
+  const handleNodeHover = useThrottledCallback((nodeId: string | null) => {
     setHoveredNode(nodeId)
-  }, [])
+  }, 16) // ~60fps throttling
 
-  // Throttled animation state updates
-  const updateAnimatedNodes = useCallback((nodeId: string, setter: React.Dispatch<React.SetStateAction<Set<string>>>) => {
+  // Optimized animation state updates using the new animation system
+  const updateAnimatedNodes = useCallback((nodeId: string, setter: (prev: Set<string>) => Set<string>) => {
     setter((prev) => new Set([...prev, nodeId]))
   }, [])
 
   useEffect(() => {
-    // Array of questions to cycle through
+    // Array of questions to cycle through - generic examples
     const questions = [
       "What is the suitable tool for CRM in Finland?",
       "Best project management software for startups?",
-      "How to optimize SEO for e-commerce websites?",
-      "Which AI tools are best for content creation?",
+      "How to optimize workflows for remote teams?",
+      "Which automation tools are best for content creation?",
       "Top cloud storage solutions for businesses?",
-      "What are the latest digital marketing trends?"
+      "What are the latest digital transformation trends?"
     ]
 
     let currentQuestionIndex = 0
 
-    // Show all AI nodes immediately
-    const allAiNodes = aiQueryNodes.map((node) => node.id)
-    setAiQueryAnimatedNodes(new Set(allAiNodes))
+    // Show all query nodes immediately using optimized state
+    const allQueryNodes = queryNodes.map((node) => node.id)
+    setQueryAnimatedNodes(prev => new Set(allQueryNodes))
 
     const startTypingCycle = () => {
       const currentQuestion = questions[currentQuestionIndex]
 
-      // SMOOTH APPROACH: Consistent, smooth typing animation
+      // Optimized typing animation using requestAnimationFrame
       setIsTyping(true)
       setTypedText("") // Clear previous text
       setShowGradient(false) // Reset gradient state
       setGradientKey(prev => prev + 1) // Force new element creation
       let currentIndex = 0
-      let lastTime = 0
-      const targetSpeed = 120 // Characters per second for fast, smooth typing
+      const targetSpeed = optimalSettings.enableAnimations ? 120 : 1000 // Respect reduced motion
 
       const smoothType = () => {
         if (currentIndex < currentQuestion.length) {
-          // Fast increment with slight natural variation
           currentIndex++
           setTypedText(currentQuestion.slice(0, currentIndex))
 
-          // Add slight variation for natural feel (±20% timing variation)
+          // Use setTimeout but with optimized timing
           const baseDelay = 1000 / targetSpeed
           const variation = baseDelay * 0.2 * (Math.random() - 0.5)
-          const delay = Math.max(baseDelay + variation, 5) // Minimum 5ms delay
+          const delay = Math.max(baseDelay + variation, 5)
 
           setTimeout(smoothType, delay)
         } else {
@@ -599,38 +618,41 @@ export default function AnimatedDiagramCharts() {
 
           // Start cycling after typing completes
           setTimeout(() => {
+            // Increment cycle count
+            setCycleCount(prev => prev + 1)
+
             // Clear previous selections and tooltips
-            setAiQueryAnimatedConnections(new Set())
-            setFlashingNodes(new Set())
+            setQueryAnimatedConnections(new Set())
+            setFlashingNodes(prev => new Set())
             setActiveTooltips(new Map())
-            setActiveNodes(new Set())
-            setFadingNodes(new Set())
+            setActiveNodes(prev => new Set())
+            setFadingNodes(prev => new Set())
 
-            // Randomly select one AI provider
-            const randomAi = aiProviders[Math.floor(Math.random() * aiProviders.length)]
-            setSelectedAiProvider(randomAi)
-            setFlashingNodes(new Set([randomAi]))
-            setActiveNodes(new Set([randomAi])) // Keep node active during animation
+            // Randomly select one processor (generic naming)
+            const randomProcessor = processors[Math.floor(Math.random() * processors.length)]
+            setSelectedProcessor(randomProcessor)
+            setFlashingNodes(prev => new Set([randomProcessor]))
+            setActiveNodes(prev => new Set([randomProcessor])) // Keep node active during animation
 
-            // Animate connection from user question to selected AI
+            // Animate connection from user question to selected processor
             setTimeout(() => {
-              setAiQueryAnimatedConnections((prev) => new Set([...prev, `user-question-${randomAi}`]))
+              setQueryAnimatedConnections(prev => new Set([...prev, `user-question-${randomProcessor}`]))
             }, 500)
 
-            // Then randomly select 1-3 search engines
+            // Then randomly select 1-2 search engines (original behavior but limited)
             setTimeout(() => {
-              const numSearchEngines = Math.floor(Math.random() * 3) + 1
-              const shuffledSearchEngines = [...searchEngines].sort(() => 0.5 - Math.random())
+              const numSearchEngines = Math.floor(Math.random() * 2) + 1 // 1 or 2 search engines max
+              const shuffledSearchEngines = [...tools].sort(() => 0.5 - Math.random())
               const selectedEngines = shuffledSearchEngines.slice(0, numSearchEngines)
 
-              setSelectedSearchEngines(selectedEngines)
-              setFlashingNodes((prev) => new Set([...prev, ...selectedEngines]))
-              setActiveNodes((prev) => new Set([...prev, ...selectedEngines])) // Keep search engines active
+              setSelectedTools(selectedEngines)
+              setFlashingNodes(prev => new Set([...prev, ...selectedEngines]))
+              setActiveNodes(prev => new Set([...prev, ...selectedEngines])) // Keep search engines active
 
               // Animate connections and show ONE tooltip at a time
               selectedEngines.forEach((engine, index) => {
                 setTimeout(() => {
-                  setAiQueryAnimatedConnections((prev) => new Set([...prev, `${randomAi}-${engine}`]))
+                  setQueryAnimatedConnections(prev => new Set([...prev, `${randomProcessor}-${engine}`]))
 
                   // Only show tooltip for the first selected engine
                   if (index === 0) {
@@ -664,25 +686,27 @@ export default function AnimatedDiagramCharts() {
                       }
                     }, 800)
                   }
-                }, index * 200)
+                }, index * 200) // Back to original 200ms delay
               })
 
               setTimeout(() => {
-                setFlashingNodes(new Set())
+                setFlashingNodes(prev => new Set())
               }, 2000)
 
               setTimeout(() => {
                 // Start fade-out animation for all active nodes
-                setFadingNodes(new Set(activeNodes))
-                setActiveNodes(new Set()) // Clear active nodes
+                setFadingNodes(prev => new Set(activeNodes))
+                setActiveNodes(prev => new Set()) // Clear active nodes
 
                 setTimeout(() => {
                   setActiveTooltips(new Map())
-                  setFadingNodes(new Set()) // Clear fading nodes
+                  setFadingNodes(prev => new Set()) // Clear fading nodes
+                  // Also clear query connections during fade-out to prevent accumulation
+                  setQueryAnimatedConnections(new Set())
                   setTimeout(() => {
                     startTypingCycle()
                   }, 1000)
-                }, 1000) // Wait for fade-out to complete
+                }, 1000)
               }, 4000)
             }, 1000)
           }, 500)
@@ -696,16 +720,16 @@ export default function AnimatedDiagramCharts() {
     // Start the first question cycle
     startTypingCycle()
 
-    // Continue with other sections...
+    // Continue with other sections using optimized setTimeout with better timing
     // Animate nodes first with faster, smoother timing
-    nodes.forEach((node, index) => {
+    memoizedNodes.forEach((node, index) => {
       setTimeout(() => {
         setAnimatedNodes((prev) => new Set([...prev, node.id]))
-      }, index * 80) // Reduced from 150ms to 80ms for much faster flow
+      }, index * optimalSettings.staggerDelay) // Use optimal stagger delay
     })
 
     // Then animate connections with faster timing
-    connections.forEach((connection, index) => {
+    memoizedConnections.forEach((connection, index) => {
       setTimeout(
         () => {
           setAnimatedConnections((prev) => new Set([...prev, `${connection.from}-${connection.to}`]))
@@ -714,80 +738,82 @@ export default function AnimatedDiagramCharts() {
       )
     })
 
-    // Animate Core Process nodes after main diagram with faster timing
-    coreProcessNodes.forEach((node, index) => {
+    // Animate Process nodes after main diagram with faster timing
+    memoizedProcessNodes.forEach((node, index) => {
       setTimeout(
         () => {
-          setCoreProcessAnimatedNodes((prev) => new Set([...prev, node.id]))
+          setProcessAnimatedNodes((prev) => new Set([...prev, node.id]))
         },
-        1500 + index * 60, // Much faster: reduced delay and interval
+        1500 + index * optimalSettings.staggerDelay, // Use optimal timing
       )
     })
 
-    // Animate Core Process connections with faster timing
+    // Animate Process connections with faster timing
     coreProcessConnections.forEach((connection, index) => {
       setTimeout(
         () => {
-          setCoreProcessAnimatedConnections((prev) => new Set([...prev, `${connection.from}-${connection.to}`]))
+          setProcessAnimatedConnections((prev) => new Set([...prev, `${connection.from}-${connection.to}`]))
         },
         2000 + (connection.delay + 0.3) * 1000, // Faster connections
       )
     })
 
-    // Animate SEO nodes after core process
-    const seoToolIds = [
-      "rank-tracker",
-      "ai-llm-tracker",
+    // Animate Tool Suite nodes (renamed from SEO) using animation system
+    const toolSuiteIds = [
+      "tool-tracker",
+      "processor-tracker",
       "site-audit",
-      "seo-reports",
+      "reports-generator",
       "keyword-research",
       "content-optimizer",
     ]
-    seoToolIds.forEach((id, index) => {
+
+    toolSuiteIds.forEach((id, index) => {
       setTimeout(
         () => {
-          setSeoAnimatedNodes((prev) => new Set([...prev, id]))
+          setToolSuiteAnimatedNodes((prev) => new Set([...prev, id]))
         },
-        6000 + index * 200,
+        6000 + index * optimalSettings.staggerDelay,
       )
     })
 
-    // Animate SEO connections
+    // Animate Tool Suite connections
     seoConnections.forEach((connection, index) => {
       setTimeout(
         () => {
-          setSeoAnimatedConnections((prev) => new Set([...prev, `${connection.from}-${connection.to}`]))
+          setToolSuiteAnimatedConnections((prev) => new Set([...prev, `${connection.from}-${connection.to}`]))
         },
         7000 + (connection.delay + 1) * 1000,
       )
     })
 
-    // Animate SEO Agent nodes after SEO tools
+    // Animate Agent nodes after tool suite
     seoAgentNodes.forEach((node, index) => {
       setTimeout(
         () => {
-          setSeoAgentAnimatedNodes((prev) => new Set([...prev, node.id]))
+          setAgentAnimatedNodes((prev) => new Set([...prev, node.id]))
         },
-        9000 + index * 200,
+        9000 + index * optimalSettings.staggerDelay,
       )
     })
 
-    // Animate SEO Agent connections
+    // Animate Agent connections
     seoAgentConnections.forEach((connection, index) => {
       setTimeout(
         () => {
-          setSeoAgentAnimatedConnections((prev) => new Set([...prev, `${connection.from}-${connection.to}`]))
+          setAgentAnimatedConnections((prev) => new Set([...prev, `${connection.from}-${connection.to}`]))
         },
         10000 + (connection.delay + 1) * 1000,
       )
     })
   }, [])
 
-  const getNodeById = (id: string) => nodes.find((node) => node.id === id)
-  const getCoreProcessNodeById = (id: string) => coreProcessNodes.find((node) => node.id === id)
-  const getSeoNodeById = (id: string) => seoNodes.find((node) => node.id === id)
-  const getSeoAgentNodeById = (id: string) => seoAgentNodes.find((node) => node.id === id)
-  const getAiQueryNodeById = (id: string) => aiQueryNodes.find((node) => node.id === id)
+  // Generic helper functions with memoization for better performance
+  const getNodeById = useCallback((id: string) => memoizedNodes.find((node) => node.id === id), [memoizedNodes])
+  const getProcessNodeById = useCallback((id: string) => memoizedProcessNodes.find((node) => node.id === id), [memoizedProcessNodes])
+  const getToolSuiteNodeById = useCallback((id: string) => seoNodes.find((node) => node.id === id), []) // Using seoNodes for now
+  const getAgentNodeById = useCallback((id: string) => seoAgentNodes.find((node) => node.id === id), []) // Using seoAgentNodes for now
+  const getQueryNodeById = useCallback((id: string) => memoizedQueryNodes.find((node) => node.id === id), [memoizedQueryNodes])
 
   // Calculate orthogonal (elbow) path between two nodes
   const calculateOrthogonalPath = (fromNode: Node, toNode: Node) => {
@@ -795,8 +821,8 @@ export default function AnimatedDiagramCharts() {
     let fromX, toX
 
     if (fromNode.id === "user-question") {
-      // User question (320px wide) → AI nodes
-      fromX = fromNode.x + 320 // Right edge of user question
+      // User query (320px wide) → AI nodes
+      fromX = fromNode.x + 320 // Right edge of user query
       toX = toNode.x // Left edge of AI node
     } else {
       // AI nodes (48px wide) → Search engines
@@ -820,8 +846,8 @@ export default function AnimatedDiagramCharts() {
     let fromX, toX
 
     if (fromNode.id === "user-question") {
-      // User question (320px wide) → AI nodes
-      fromX = fromNode.x + 320 // Right edge of user question
+      // User query (320px wide) → AI nodes
+      fromX = fromNode.x + 320 // Right edge of user query
       toX = toNode.x // Left edge of AI node
     } else {
       // AI nodes (48px wide) → Search engines
@@ -852,15 +878,15 @@ export default function AnimatedDiagramCharts() {
     return `M ${fromX} ${fromY} C ${cp1X} ${cp1Y}, ${cp2X} ${cp2Y}, ${toX} ${toY}`
   }
 
-  // Generate dynamic connections based on selected AI and search engines
-  const getDynamicAiConnections = () => {
+  // Generate dynamic connections based on selected processor and tools
+  const getDynamicQueryConnections = () => {
     const connections: Connection[] = []
 
-    if (selectedAiProvider) {
-      connections.push({ from: "user-question", to: selectedAiProvider, delay: 0.5 })
+    if (selectedProcessor) {
+      connections.push({ from: "user-question", to: selectedProcessor, delay: 0.5 })
 
-      selectedSearchEngines.forEach((engine, index) => {
-        connections.push({ from: selectedAiProvider, to: engine, delay: 1.0 + index * 0.3 })
+      selectedTools.forEach((tool, index) => {
+        connections.push({ from: selectedProcessor, to: tool, delay: 1.0 + index * 0.3 })
       })
     }
 
@@ -870,6 +896,21 @@ export default function AnimatedDiagramCharts() {
   return (
     <div className="w-full min-h-screen bg-black p-8 overflow-hidden animate-optimized">
       <div className="max-w-7xl mx-auto space-y-12 gpu-accelerated">
+        {/* Performance Monitor - only show in development */}
+        {isMonitoring && (
+          <div className="fixed top-4 right-4 z-50 bg-zinc-900 border border-zinc-700 rounded-lg p-3 text-xs text-white">
+            <div className="font-semibold mb-2">Performance Monitor</div>
+            <div className="space-y-1">
+              <div>FPS: {metrics.fps} (avg: {metrics.avgFps})</div>
+              <div>Memory: {metrics.memoryUsage}MB</div>
+              <div>Smoothness: {metrics.smoothness}%</div>
+              <div className={`font-semibold ${metrics.isOptimal ? 'text-green-400' : 'text-yellow-400'}`}>
+                {metrics.isOptimal ? '✅ Optimal' : '⚠️ Suboptimal'}
+              </div>
+            </div>
+          </div>
+        )}
+
         {/* AI Query Flow Section */}
         <div>
           <div className="text-center mb-8">
@@ -877,8 +918,8 @@ export default function AnimatedDiagramCharts() {
             <p className="text-zinc-400">From user question to AI providers to search engines</p>
             <div className="text-xs text-zinc-500 mt-2">
               Cycle #{cycleCount + 1} • Active:{" "}
-              {selectedAiProvider ? selectedAiProvider.replace("-", " ").toUpperCase() : "None"} →{" "}
-              {selectedSearchEngines.length} search engines
+              {selectedProcessor ? queryNodes.find(n => n.id === selectedProcessor)?.title || "None" : "None"} →{" "}
+              {selectedTools.length} search engine{selectedTools.length !== 1 ? 's' : ''}
             </div>
           </div>
 
@@ -1002,14 +1043,14 @@ export default function AnimatedDiagramCharts() {
               </defs>
 
               {/* Show ALL possible connections dimmed */}
-              {aiQueryNodes.slice(1).map((aiNode) => {
+              {queryNodes.slice(1).map((aiNode) => {
                 // Connection from user-question to each AI provider
-                const userNode = getAiQueryNodeById("user-question")
+                const userNode = getQueryNodeById("user-question")
                 if (!userNode) return null
 
                 const path = calculateBezierPath(userNode, aiNode)
                 const connectionKey = `user-question-${aiNode.id}`
-                const isActive = aiQueryAnimatedConnections.has(connectionKey)
+                const isActive = queryAnimatedConnections.has(connectionKey)
 
                 return (
                   <g key={connectionKey}>
@@ -1074,15 +1115,15 @@ export default function AnimatedDiagramCharts() {
               })}
 
               {/* Show ALL possible connections from AI providers to search engines */}
-              {aiQueryNodes
+              {queryNodes
                 .filter((node) => node.level === 1)
                 .map((aiNode) => {
-                  return aiQueryNodes
+                  return queryNodes
                     .filter((node) => node.level === 2)
                     .map((searchNode) => {
                       const path = calculateBezierPath(aiNode, searchNode)
                       const connectionKey = `${aiNode.id}-${searchNode.id}`
-                      const isActive = aiQueryAnimatedConnections.has(connectionKey)
+                      const isActive = queryAnimatedConnections.has(connectionKey)
 
                       return (
                         <g key={connectionKey}>
@@ -1131,11 +1172,11 @@ export default function AnimatedDiagramCharts() {
                 })}
             </svg>
 
-            {/* AI Query Nodes */}
-            {aiQueryNodes.map((node, index) => {
+            {/* AI Query Flow Nodes */}
+            {queryNodes.map((node, index) => {
               const isUserQuestion = node.id === "user-question"
               const isFlashing = flashingNodes.has(node.id)
-              const isSelected = selectedAiProvider === node.id || selectedSearchEngines.includes(node.id)
+              const isSelected = selectedProcessor === node.id || selectedTools.includes(node.id)
               const isSearchEngine = node.level === 2
               const tooltip = activeTooltips.get(node.id)
 
@@ -1233,13 +1274,7 @@ export default function AnimatedDiagramCharts() {
                             </div>
                           ) : (
                             <div
-                              className={`text-[10px] animate-fadeIn flex items-center gap-1 ${
-                                tooltip.status === "analyzing"
-                                  ? "text-blue-300"
-                                  : tooltip.status === "processing"
-                                    ? "text-purple-300"
-                                    : "text-zinc-400"
-                              }`}
+                              className="text-[10px] animate-fadeIn flex items-center gap-1 text-zinc-400"
                             >
                               {tooltip.hasTargetIcon && <TargetIcon />}
                               <span>
@@ -1392,10 +1427,10 @@ export default function AnimatedDiagramCharts() {
               </defs>
 
               {coreProcessConnections.map((connection) => {
-                const fromNode = getCoreProcessNodeById(connection.from)
-                const toNode = getCoreProcessNodeById(connection.to)
+                const fromNode = getProcessNodeById(connection.from)
+                const toNode = getProcessNodeById(connection.to)
                 const connectionKey = `${connection.from}-${connection.to}`
-                const isActive = coreProcessAnimatedConnections.has(connectionKey)
+                const isActive = processAnimatedConnections.has(connectionKey)
 
                 if (!fromNode || !toNode) return null
 
@@ -1479,7 +1514,7 @@ export default function AnimatedDiagramCharts() {
                         : "opacity-70 transform translate-y-1"
                     } relative`}
                   >
-                    {coreProcessAnimatedNodes.has(node.id) && (
+                    {processAnimatedNodes.has(node.id) && (
                       <div className="absolute -left-3 top-1/2 -translate-y-1/2 w-2 h-2 bg-green-400 rounded-full animate-pulse"></div>
                     )}
                     <h3 className="font-medium text-white text-xs leading-tight">{node.title}</h3>
@@ -1667,13 +1702,13 @@ export default function AnimatedDiagramCharts() {
                         : "opacity-70 transform translate-y-1"
                     } relative`}
                   >
-                    {seoAnimatedNodes.has(node.id) && (
+                    {toolSuiteAnimatedNodes.has(node.id) && (
                       <div className="absolute -left-3 top-1/2 -translate-y-1/2 w-2 h-2 bg-green-400 rounded-full animate-pulse"></div>
                     )}
                     <h3 className="font-medium text-white text-xs leading-tight">{node.title}</h3>
                   </div>
                   {/* Level badge for level 1 and 2 nodes - only show when active */}
-                  {(node.level === 1 || node.level === 2) && seoAnimatedNodes.has(node.id) && (
+                  {(node.level === 1 || node.level === 2) && toolSuiteAnimatedNodes.has(node.id) && (
                     <div className="absolute -top-1 -right-1 w-3 h-3 bg-zinc-900 border border-zinc-700 rounded-full flex items-center justify-center animate-badgeSlideUp">
                       <span className="text-[10px] text-white font-medium">{node.level}</span>
                     </div>
@@ -1762,10 +1797,10 @@ export default function AnimatedDiagramCharts() {
               </defs>
 
               {seoAgentConnections.map((connection) => {
-                const fromNode = getSeoAgentNodeById(connection.from)
-                const toNode = getSeoAgentNodeById(connection.to)
+                const fromNode = getAgentNodeById(connection.from)
+                const toNode = getAgentNodeById(connection.to)
                 const connectionKey = `${connection.from}-${connection.to}`
-                const isActive = seoAgentAnimatedConnections.has(connectionKey)
+                const isActive = agentAnimatedConnections.has(connectionKey)
 
                 if (!fromNode || !toNode) return null
 
@@ -1838,13 +1873,13 @@ export default function AnimatedDiagramCharts() {
                         : "opacity-70 transform translate-y-1"
                     } relative`}
                   >
-                    {seoAgentAnimatedNodes.has(node.id) && (
+                    {agentAnimatedNodes.has(node.id) && (
                       <div className="absolute -left-3 top-1/2 -translate-y-1/2 w-2 h-2 bg-green-400 rounded-full animate-pulse"></div>
                     )}
                     <h3 className="font-medium text-white text-xs leading-tight">{node.title}</h3>
                   </div>
                   {/* Level badge for level 1 and 2 nodes - only show when active */}
-                  {(node.level === 1 || node.level === 2) && seoAgentAnimatedNodes.has(node.id) && (
+                  {(node.level === 1 || node.level === 2) && agentAnimatedNodes.has(node.id) && (
                     <div className="absolute -top-1 -right-1 w-3 h-3 bg-zinc-900 border border-white rounded-full flex items-center justify-center animate-badgeSlideUp">
                       <span className="text-[10px] text-white font-medium">{node.level}</span>
                     </div>
@@ -1869,7 +1904,7 @@ export default function AnimatedDiagramCharts() {
               {/* Rank Tracker Card */}
               <div
                 className={`group relative bg-zinc-900 border border-zinc-700 rounded-xl p-6 cursor-pointer transform transition-all duration-700 ease-out hover:scale-105 hover:border-white hover:shadow-lg hover:shadow-white/10 ${
-                  seoAnimatedNodes.has("rank-tracker") ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"
+                  toolSuiteAnimatedNodes.has("tool-tracker") ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"
                 }`}
                 style={{ animationDelay: "6s" }}
                 onMouseEnter={() => setHoveredNode("rank-tracker")}
@@ -1878,7 +1913,7 @@ export default function AnimatedDiagramCharts() {
                 <div className="flex flex-col items-center text-center space-y-4">
                   <div
                     className={`w-16 h-16 rounded-xl bg-zinc-800 border border-zinc-700 flex items-center justify-center text-white transition-all duration-500 ${
-                      hoveredNode === "rank-tracker" ? "animate-seoNodeGlow" : "animate-seoNodeShimmer"
+                      hoveredNode === "tool-tracker" ? "animate-seoNodeGlow" : "animate-seoNodeShimmer"
                     }`}
                   >
                     <TrendingUp className="w-8 h-8" />
@@ -1899,7 +1934,7 @@ export default function AnimatedDiagramCharts() {
               {/* AI LLM Tracker Card */}
               <div
                 className={`group relative bg-zinc-900 border border-zinc-700 rounded-xl p-6 cursor-pointer transform transition-all duration-700 ease-out hover:scale-105 hover:border-white hover:shadow-lg hover:shadow-white/10 ${
-                  seoAnimatedNodes.has("ai-llm-tracker") ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"
+                  toolSuiteAnimatedNodes.has("processor-tracker") ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"
                 }`}
                 style={{ animationDelay: "6.2s" }}
                 onMouseEnter={() => setHoveredNode("ai-llm-tracker")}
@@ -1908,7 +1943,7 @@ export default function AnimatedDiagramCharts() {
                 <div className="flex flex-col items-center text-center space-y-4">
                   <div
                     className={`w-16 h-16 rounded-xl bg-zinc-800 border border-zinc-700 flex items-center justify-center text-white transition-all duration-500 ${
-                      hoveredNode === "ai-llm-tracker" ? "animate-seoNodeGlow" : "animate-seoNodeShimmer"
+                      hoveredNode === "processor-tracker" ? "animate-seoNodeGlow" : "animate-seoNodeShimmer"
                     }`}
                   >
                     <Brain className="w-8 h-8" />
@@ -1928,7 +1963,7 @@ export default function AnimatedDiagramCharts() {
               {/* Site Audit Card */}
               <div
                 className={`group relative bg-zinc-900 border border-zinc-700 rounded-xl p-6 cursor-pointer transform transition-all duration-700 ease-out hover:scale-105 hover:border-white hover:shadow-lg hover:shadow-white/10 ${
-                  seoAnimatedNodes.has("site-audit") ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"
+                  toolSuiteAnimatedNodes.has("site-audit") ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"
                 }`}
                 style={{ animationDelay: "6.4s" }}
                 onMouseEnter={() => setHoveredNode("site-audit")}
@@ -1958,7 +1993,7 @@ export default function AnimatedDiagramCharts() {
               {/* SEO Reports Card */}
               <div
                 className={`group relative bg-zinc-900 border border-zinc-700 rounded-xl p-6 cursor-pointer transform transition-all duration-700 ease-out hover:scale-105 hover:border-white hover:shadow-lg hover:shadow-white/10 ${
-                  seoAnimatedNodes.has("seo-reports") ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"
+                  toolSuiteAnimatedNodes.has("reports-generator") ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"
                 }`}
                 style={{ animationDelay: "6.6s" }}
                 onMouseEnter={() => setHoveredNode("seo-reports")}
@@ -1967,7 +2002,7 @@ export default function AnimatedDiagramCharts() {
                 <div className="flex flex-col items-center text-center space-y-4">
                   <div
                     className={`w-16 h-16 rounded-xl bg-zinc-800 border border-zinc-700 flex items-center justify-center text-white transition-all duration-500 ${
-                      hoveredNode === "seo-reports" ? "animate-seoNodeGlow" : "animate-seoNodeShimmer"
+                      hoveredNode === "reports-generator" ? "animate-seoNodeGlow" : "animate-seoNodeShimmer"
                     }`}
                   >
                     <FileText className="w-8 h-8" />
@@ -1988,7 +2023,7 @@ export default function AnimatedDiagramCharts() {
               {/* Keyword Research Card */}
               <div
                 className={`group relative bg-zinc-900 border border-zinc-700 rounded-xl p-6 cursor-pointer transform transition-all duration-700 ease-out hover:scale-105 hover:border-white hover:shadow-lg hover:shadow-white/10 ${
-                  seoAnimatedNodes.has("keyword-research") ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"
+                  toolSuiteAnimatedNodes.has("keyword-research") ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"
                 }`}
                 style={{ animationDelay: "6.8s" }}
                 onMouseEnter={() => setHoveredNode("keyword-research")}
@@ -2018,7 +2053,7 @@ export default function AnimatedDiagramCharts() {
               {/* Content Optimizer Card */}
               <div
                 className={`group relative bg-zinc-900 border border-zinc-700 rounded-xl p-6 cursor-pointer transform transition-all duration-700 ease-out hover:scale-105 hover:border-white hover:shadow-lg hover:shadow-white/10 ${
-                  seoAnimatedNodes.has("content-optimizer") ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"
+                  toolSuiteAnimatedNodes.has("content-optimizer") ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"
                 }`}
                 style={{ animationDelay: "7s" }}
                 onMouseEnter={() => setHoveredNode("content-optimizer")}
@@ -2061,7 +2096,7 @@ export default function AnimatedDiagramCharts() {
                   <div key={level} className="space-y-2">
                     <h4 className="text-zinc-400 text-sm font-medium">Level {level}</h4>
                     <div className="space-y-2">
-                      {aiQueryNodes
+                      {queryNodes
                         .filter((node) => node.level === level)
                         .map((node) => (
                           <div
