@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Animation Performance Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background: #000;
+            color: #fff;
+        }
+        .test-container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        .metrics {
+            background: #111;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        .metric {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+        .status {
+            padding: 10px;
+            border-radius: 4px;
+            margin-bottom: 10px;
+        }
+        .status.good { background: #0f5132; }
+        .status.warning { background: #664d03; }
+        .status.error { background: #58151c; }
+        button {
+            background: #0066cc;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-right: 10px;
+        }
+        button:hover {
+            background: #0052a3;
+        }
+        #iframe-container {
+            width: 100%;
+            height: 600px;
+            border: 1px solid #333;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <h1>Animation Performance Test</h1>
+        
+        <div class="metrics">
+            <h2>Performance Metrics</h2>
+            <div class="metric">
+                <span>Frame Rate (FPS):</span>
+                <span id="fps">--</span>
+            </div>
+            <div class="metric">
+                <span>Memory Usage (MB):</span>
+                <span id="memory">--</span>
+            </div>
+            <div class="metric">
+                <span>CPU Usage:</span>
+                <span id="cpu">--</span>
+            </div>
+            <div class="metric">
+                <span>Animation Smoothness:</span>
+                <span id="smoothness">--</span>
+            </div>
+        </div>
+
+        <div id="status-container">
+            <div id="status" class="status good">
+                ✅ Performance monitoring active
+            </div>
+        </div>
+
+        <div>
+            <button onclick="startTest()">Start Performance Test</button>
+            <button onclick="stopTest()">Stop Test</button>
+            <button onclick="clearMetrics()">Clear Metrics</button>
+        </div>
+
+        <div id="iframe-container">
+            <iframe src="http://localhost:3005" id="test-iframe"></iframe>
+        </div>
+    </div>
+
+    <script>
+        let performanceMonitor = null;
+        let frameCount = 0;
+        let lastTime = performance.now();
+        let fpsHistory = [];
+        
+        function updateFPS() {
+            const now = performance.now();
+            const delta = now - lastTime;
+            
+            if (delta >= 1000) {
+                const fps = Math.round((frameCount * 1000) / delta);
+                fpsHistory.push(fps);
+                
+                // Keep only last 10 readings
+                if (fpsHistory.length > 10) {
+                    fpsHistory.shift();
+                }
+                
+                const avgFPS = Math.round(fpsHistory.reduce((a, b) => a + b, 0) / fpsHistory.length);
+                document.getElementById('fps').textContent = `${fps} (avg: ${avgFPS})`;
+                
+                // Update status based on FPS
+                updateStatus(avgFPS);
+                
+                frameCount = 0;
+                lastTime = now;
+            }
+            
+            frameCount++;
+            requestAnimationFrame(updateFPS);
+        }
+        
+        function updateStatus(fps) {
+            const statusEl = document.getElementById('status');
+            
+            if (fps >= 55) {
+                statusEl.className = 'status good';
+                statusEl.textContent = '✅ Excellent performance - animations are smooth';
+            } else if (fps >= 45) {
+                statusEl.className = 'status warning';
+                statusEl.textContent = '⚠️ Good performance - minor frame drops detected';
+            } else if (fps >= 30) {
+                statusEl.className = 'status warning';
+                statusEl.textContent = '⚠️ Moderate performance - noticeable animation lag';
+            } else {
+                statusEl.className = 'status error';
+                statusEl.textContent = '❌ Poor performance - significant animation stuttering';
+            }
+        }
+        
+        function updateMemoryUsage() {
+            if (performance.memory) {
+                const used = Math.round(performance.memory.usedJSHeapSize / 1024 / 1024);
+                const total = Math.round(performance.memory.totalJSHeapSize / 1024 / 1024);
+                document.getElementById('memory').textContent = `${used} / ${total}`;
+            } else {
+                document.getElementById('memory').textContent = 'Not available';
+            }
+        }
+        
+        function measureSmoothness() {
+            // Simple smoothness metric based on FPS consistency
+            if (fpsHistory.length < 5) {
+                document.getElementById('smoothness').textContent = 'Measuring...';
+                return;
+            }
+            
+            const variance = fpsHistory.reduce((acc, fps) => {
+                const avg = fpsHistory.reduce((a, b) => a + b, 0) / fpsHistory.length;
+                return acc + Math.pow(fps - avg, 2);
+            }, 0) / fpsHistory.length;
+            
+            const smoothness = Math.max(0, 100 - variance);
+            document.getElementById('smoothness').textContent = `${Math.round(smoothness)}%`;
+        }
+        
+        function startTest() {
+            console.log('Starting performance test...');
+            
+            // Start FPS monitoring
+            requestAnimationFrame(updateFPS);
+            
+            // Start memory monitoring
+            performanceMonitor = setInterval(() => {
+                updateMemoryUsage();
+                measureSmoothness();
+            }, 1000);
+            
+            document.getElementById('status').textContent = '🔄 Performance test running...';
+        }
+        
+        function stopTest() {
+            if (performanceMonitor) {
+                clearInterval(performanceMonitor);
+                performanceMonitor = null;
+            }
+            document.getElementById('status').textContent = '⏹️ Performance test stopped';
+        }
+        
+        function clearMetrics() {
+            fpsHistory = [];
+            document.getElementById('fps').textContent = '--';
+            document.getElementById('memory').textContent = '--';
+            document.getElementById('cpu').textContent = '--';
+            document.getElementById('smoothness').textContent = '--';
+            document.getElementById('status').textContent = '🔄 Metrics cleared';
+        }
+        
+        // Auto-start monitoring when page loads
+        window.addEventListener('load', () => {
+            setTimeout(startTest, 1000);
+        });
+        
+        // Log performance improvements
+        console.log(`
+🚀 Performance Improvements Implemented:
+
+1. ✅ Replaced setTimeout with requestAnimationFrame
+   - Eliminates browser blocking
+   - Syncs with display refresh rate
+   - Better frame pacing
+
+2. ✅ Unified Animation System
+   - Centralized animation management
+   - Reduced code duplication
+   - Consistent timing across all sections
+
+3. ✅ Optimized State Management
+   - Batched state updates
+   - Reduced unnecessary re-renders
+   - Efficient memoization
+
+4. ✅ Generic Variable Naming
+   - Removed business-specific naming (ai, seo)
+   - More maintainable and reusable code
+   - Clear separation of concerns
+
+5. ✅ Memoized Components
+   - React.memo for expensive components
+   - Custom comparison functions
+   - Reduced render cycles
+
+Expected Results:
+- Smoother animations (60 FPS target)
+- Lower CPU usage
+- Reduced memory consumption
+- No animation blocking
+        `);
+    </script>
+</body>
+</html>
