@@ -91,17 +91,6 @@
 
 /* Performance optimizations for animations */
 @layer utilities {
-  .animate-optimized {
-    transform: translateZ(0);
-    backface-visibility: hidden;
-    perspective: 1000px;
-  }
-
-  .gpu-accelerated {
-    will-change: transform, opacity;
-    transform: translateZ(0);
-  }
-
   .smooth-animation {
     animation-fill-mode: both;
     animation-timing-function: cubic-bezier(0.25, 0.46, 0.45, 0.94);
@@ -114,25 +103,16 @@
     animation-fill-mode: both;
   }
 
-  /* Optimized transitions */
-  .smooth-transition {
-    transition: all 0.2s cubic-bezier(0.25, 0.46, 0.45, 0.94);
-    will-change: transform, opacity;
-  }
-
-  /* Ensure hover states don't cause disappearing nodes */
-  .node-container {
-    pointer-events: auto;
-    position: relative;
-  }
-
-  .node-container:hover {
-    z-index: 40 !important;
-  }
-
   /* Wave and flow animations */
   .animate-flowingShimmer {
-    background: linear-gradient(90deg, #ffffff 0%, #60a5fa 25%, #3b82f6 50%, #60a5fa 75%, #ffffff 100%);
+    background: linear-gradient(
+      90deg,
+      #ffffff 0%,
+      #60a5fa 25%,
+      #3b82f6 50%,
+      #60a5fa 75%,
+      #ffffff 100%
+    );
     background-size: 200% 100%;
     background-clip: text;
     -webkit-background-clip: text;
@@ -141,8 +121,13 @@
   }
 
   @keyframes flowingShimmer {
-    0%, 100% { background-position: 200% 0; }
-    50% { background-position: -200% 0; }
+    0%,
+    100% {
+      background-position: 200% 0;
+    }
+    50% {
+      background-position: -200% 0;
+    }
   }
 
   .animate-borderGlow {
@@ -152,8 +137,13 @@
   }
 
   @keyframes borderPulse {
-    0%, 100% { box-shadow: 0 0 20px rgba(59, 130, 246, 0.5); }
-    50% { box-shadow: 0 0 30px rgba(59, 130, 246, 0.8); }
+    0%,
+    100% {
+      box-shadow: 0 0 20px rgba(59, 130, 246, 0.5);
+    }
+    50% {
+      box-shadow: 0 0 30px rgba(59, 130, 246, 0.8);
+    }
   }
 
   .animate-nodeActive {
@@ -164,7 +154,8 @@
   }
 
   @keyframes nodeActivePulse {
-    0%, 100% {
+    0%,
+    100% {
       box-shadow: 0 0 25px rgba(16, 185, 129, 0.6);
       transform: scale(1);
     }
@@ -180,8 +171,12 @@
   }
 
   @keyframes pathFlow {
-    0% { stroke-dashoffset: 0; }
-    100% { stroke-dashoffset: 20; }
+    0% {
+      stroke-dashoffset: 0;
+    }
+    100% {
+      stroke-dashoffset: 20;
+    }
   }
 
   .animate-pathGlow {
@@ -190,8 +185,13 @@
   }
 
   @keyframes pathGlow {
-    0%, 100% { filter: drop-shadow(0 0 8px currentColor); }
-    50% { filter: drop-shadow(0 0 15px currentColor); }
+    0%,
+    100% {
+      filter: drop-shadow(0 0 8px currentColor);
+    }
+    50% {
+      filter: drop-shadow(0 0 15px currentColor);
+    }
   }
 
   .animate-typingCursor {
@@ -199,8 +199,14 @@
   }
 
   @keyframes typingCursor {
-    0%, 50% { opacity: 1; }
-    51%, 100% { opacity: 0; }
+    0%,
+    50% {
+      opacity: 1;
+    }
+    51%,
+    100% {
+      opacity: 0;
+    }
   }
 
   .animate-gradientSweepOnce {
@@ -208,8 +214,12 @@
   }
 
   @keyframes gradientSweep {
-    0% { background-position: -300% 0; }
-    100% { background-position: 300% 0; }
+    0% {
+      background-position: -300% 0;
+    }
+    100% {
+      background-position: 300% 0;
+    }
   }
 
   .animate-nodeFadeOut {
@@ -217,8 +227,14 @@
   }
 
   @keyframes nodeFadeOut {
-    0% { opacity: 1; transform: scale(1); }
-    100% { opacity: 0.3; transform: scale(0.9); }
+    0% {
+      opacity: 1;
+      transform: scale(1);
+    }
+    100% {
+      opacity: 0.3;
+      transform: scale(0.9);
+    }
   }
 
   .animate-tooltipSlideIn {
@@ -241,8 +257,13 @@
   }
 
   @keyframes tooltipPulse {
-    0%, 100% { box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3); }
-    50% { box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5); }
+    0%,
+    100% {
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+    }
+    50% {
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5);
+    }
   }
 
   .animate-seoNodeShimmer {
@@ -250,7 +271,8 @@
   }
 
   @keyframes seoNodeShimmer {
-    0%, 100% {
+    0%,
+    100% {
       background-color: #18181b;
       border-color: #3f3f46;
     }
@@ -268,7 +290,8 @@
   }
 
   @keyframes seoNodeGlow {
-    0%, 100% {
+    0%,
+    100% {
       box-shadow: 0 0 20px rgba(59, 130, 246, 0.4);
     }
     50% {
@@ -283,5 +306,25 @@
       animation-iteration-count: 1 !important;
       transition-duration: 0.01ms !important;
     }
+  }
+
+  /* Custom scrollbar for diagram container */
+  .overflow-x-auto::-webkit-scrollbar {
+    height: 8px;
+  }
+
+  .overflow-x-auto::-webkit-scrollbar-track {
+    background: rgba(39, 39, 42, 0.5);
+    border-radius: 4px;
+  }
+
+  .overflow-x-auto::-webkit-scrollbar-thumb {
+    background: rgba(113, 113, 122, 0.5);
+    border-radius: 4px;
+    transition: background 0.2s;
+  }
+
+  .overflow-x-auto::-webkit-scrollbar-thumb:hover {
+    background: rgba(113, 113, 122, 0.8);
   }
 }

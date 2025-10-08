@@ -1,5 +1,5 @@
-import AnimatedDiagramCharts from "../animated-diagram-charts"
+import AIQueryFlow from "@/components/ai-query-flow/ai-query-flow";
 
 export default function Page() {
-  return <AnimatedDiagramCharts />
+  return <AIQueryFlow />;
 }
