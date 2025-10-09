@@ -258,19 +258,13 @@ export default function AIQueryFlow() {
             }}
           >
             <div
-              className="relative h-full origin-top-left"
+              className="relative origin-top-left w-[1200px] h-[500px]"
               style={{
-                width: "1200px",
-                height: "500px",
                 transform: `scale(${scale})`,
-                transformOrigin: "top left",
               }}
             >
               {/* Grid background for reference */}
-              <svg
-                className="absolute inset-0 w-full h-full pointer-events-none opacity-5"
-                style={{ zIndex: 0 }}
-              >
+              <svg className="absolute inset-0 w-full h-full pointer-events-none opacity-5 z-0">
                 <defs>
                   <pattern
                     id="aiGrid"
@@ -293,10 +287,7 @@ export default function AIQueryFlow() {
               <LevelIndicators />
 
               {/* SVG for connections */}
-              <svg
-                className="absolute inset-0 w-full h-full pointer-events-none"
-                style={{ zIndex: 1 }}
-              >
+              <svg className="absolute inset-0 w-full h-full pointer-events-none z-[1]">
                 <defs>
                   <linearGradient
                     id="aiConnectionShimmer"
@@ -328,8 +319,8 @@ export default function AIQueryFlow() {
                     x2="100%"
                     y2="0%"
                   >
-                    <stop offset="0%" stopColor="#3b82f6" stopOpacity="0" />
-                    <stop offset="20%" stopColor="#3b82f6" stopOpacity="0.4" />
+                    <stop offset="0%" stopColor="#06b6d4" stopOpacity="0" />
+                    <stop offset="20%" stopColor="#06b6d4" stopOpacity="0.4" />
                     <stop offset="50%" stopColor="#ffffff" stopOpacity="0.8" />
                     <stop offset="80%" stopColor="#06d6a0" stopOpacity="0.4" />
                     <stop offset="100%" stopColor="#06d6a0" stopOpacity="0" />
@@ -350,7 +341,7 @@ export default function AIQueryFlow() {
                     x2="100%"
                     y2="0%"
                   >
-                    <stop offset="0%" stopColor="#3b82f6" stopOpacity="0.5" />
+                    <stop offset="0%" stopColor="#06b6d4" stopOpacity="0.5" />
                     <stop offset="50%" stopColor="#ffffff" stopOpacity="0.8" />
                     <stop offset="100%" stopColor="#06d6a0" stopOpacity="0.5" />
                   </linearGradient>
@@ -363,7 +354,7 @@ export default function AIQueryFlow() {
                     x2="100%"
                     y2="0%"
                   >
-                    <stop offset="0%" stopColor="#3b82f6" stopOpacity="0">
+                    <stop offset="0%" stopColor="#06b6d4" stopOpacity="0">
                       <animate
                         attributeName="stop-opacity"
                         values="0;0.8;0"
@@ -371,12 +362,12 @@ export default function AIQueryFlow() {
                         repeatCount="indefinite"
                       />
                     </stop>
-                    <stop offset="25%" stopColor="#8b5cf6" stopOpacity="0">
+                    <stop offset="33%" stopColor="#14b8a6" stopOpacity="0">
                       <animate
                         attributeName="stop-opacity"
-                        values="0;0.6;0"
+                        values="0;0.7;0"
                         dur="2s"
-                        begin="0.3s"
+                        begin="0.4s"
                         repeatCount="indefinite"
                       />
                     </stop>
@@ -389,21 +380,21 @@ export default function AIQueryFlow() {
                         repeatCount="indefinite"
                       />
                     </stop>
-                    <stop offset="75%" stopColor="#06d6a0" stopOpacity="0">
+                    <stop offset="67%" stopColor="#06d6a0" stopOpacity="0">
                       <animate
                         attributeName="stop-opacity"
-                        values="0;0.6;0"
+                        values="0;0.7;0"
                         dur="2s"
-                        begin="0.9s"
+                        begin="0.8s"
                         repeatCount="indefinite"
                       />
                     </stop>
-                    <stop offset="100%" stopColor="#06b6d4" stopOpacity="0">
+                    <stop offset="100%" stopColor="#10b981" stopOpacity="0">
                       <animate
                         attributeName="stop-opacity"
                         values="0;0.8;0"
                         dur="2s"
-                        begin="1.2s"
+                        begin="1.0s"
                         repeatCount="indefinite"
                       />
                     </stop>
@@ -417,7 +408,7 @@ export default function AIQueryFlow() {
                     y2="0%"
                   >
                     <stop offset="0%" stopColor="transparent" />
-                    <stop offset="20%" stopColor="#3b82f6" stopOpacity="0.2" />
+                    <stop offset="20%" stopColor="#06b6d4" stopOpacity="0.2" />
                     <stop offset="40%" stopColor="#ffffff" stopOpacity="0.8" />
                     <stop offset="60%" stopColor="#06d6a0" stopOpacity="0.2" />
                     <stop offset="100%" stopColor="transparent" />
@@ -546,7 +537,7 @@ export default function AIQueryFlow() {
                           fill="none"
                           opacity="0.6"
                         />
-                        <circle r="3" fill="#3b82f6" opacity="0.7">
+                        <circle r="3" fill="#06b6d4" opacity="0.7">
                           <animateMotion dur="1.5s" repeatCount="indefinite">
                             <mpath href={`#path-${connectionKey}`} />
                           </animateMotion>
@@ -751,7 +742,7 @@ export default function AIQueryFlow() {
                           fill="none"
                           opacity="0.6"
                         />
-                        <circle r="3" fill="#3b82f6" opacity="0.7">
+                        <circle r="3" fill="#06b6d4" opacity="0.7">
                           <animateMotion dur="1.5s" repeatCount="indefinite">
                             <mpath href={`#path-top-${connectionKey}`} />
                           </animateMotion>

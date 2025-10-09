@@ -15,13 +15,7 @@ export default function TooltipCard({ tooltip }: Props) {
         <div className="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-full">
           <div className="w-0 h-0 border-t-[6px] border-t-transparent border-b-[6px] border-b-transparent border-r-[8px] border-r-zinc-700" />
         </div>
-        <div
-          className="bg-zinc-900 border border-zinc-700 rounded-lg p-3 shadow-lg"
-          style={{
-            backdropFilter: "blur(8px)",
-            backgroundColor: "rgba(24, 24, 27, 0.95)",
-          }}
-        >
+        <div className="bg-zinc-900/95 backdrop-blur-lg border border-zinc-700 rounded-lg p-3 shadow-lg">
           <div className="text-white text-xs font-medium mb-1 animate-fadeIn">
             {tooltip.content}
           </div>
@@ -59,18 +53,12 @@ export default function TooltipCard({ tooltip }: Props) {
           </div>
           {tooltip.status === "analyzing" && (
             <div className="mt-2 w-full bg-zinc-800 rounded-full h-1">
-              <div
-                className="bg-blue-400 h-1 rounded-full animate-progressBar"
-                style={{ width: "60%" }}
-              />
+              <div className="bg-blue-400 h-1 rounded-full animate-progressBar w-[60%]" />
             </div>
           )}
           {tooltip.status === "processing" && (
             <div className="mt-2 w-full bg-zinc-800 rounded-full h-1">
-              <div
-                className="bg-purple-400 h-1 rounded-full animate-progressBar"
-                style={{ width: "80%" }}
-              />
+              <div className="bg-purple-400 h-1 rounded-full animate-progressBar w-[80%]" />
             </div>
           )}
         </div>

@@ -41,7 +41,7 @@ export default function LevelIndicators() {
           >
             <div className="flex items-center justify-center w-6 h-6 rounded-full bg-zinc-800 border border-zinc-600">
               <span className="text-[11px] font-bold text-zinc-300">
-                {level.num}
+                {level.num + 1}
               </span>
             </div>
             <span className="text-[11px] font-medium text-zinc-400 whitespace-nowrap">
@@ -51,12 +51,10 @@ export default function LevelIndicators() {
 
           {/* Vertical line */}
           <div
-            className="absolute pointer-events-none z-0"
+            className="absolute pointer-events-none z-0 w-px h-[380px]"
             style={{
               left: `${level.x}px`,
               top: `${START_Y + 40}px`,
-              width: "1px",
-              height: "380px",
               background:
                 "repeating-linear-gradient(to bottom, transparent, transparent 5px, rgba(113, 113, 122, 0.15) 5px, rgba(113, 113, 122, 0.15) 10px)",
             }}

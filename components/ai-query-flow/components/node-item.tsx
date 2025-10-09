@@ -1,6 +1,5 @@
 "use client";
 
-import { MessageSquare } from "lucide-react";
 import type { Node, TooltipData } from "../types";
 import TooltipCard from "./tooltip-card";
 import { cn } from "@/lib/utils";
@@ -39,22 +38,17 @@ export default function NodeItem({
     >
       {isUserQuestion ? (
         <div className="relative">
-          <div
-            className="w-92 h-12 rounded-lg bg-zinc-900 border border-zinc-700 flex items-center justify-start px-4 text-white"
-            style={{
-              width: "23rem",
-              minWidth: "23rem",
-              maxWidth: "23rem",
-            }}
-          >
-            <span className="text-xs font-mono text-left text-white">
-              {typedText}
-              {isTyping && (
-                <span className="animate-typingCursor text-white font-thin">
-                  |
-                </span>
-              )}
-            </span>
+          <div className="w-96 min-w-96 max-w-96 h-12 rounded-lg bg-zinc-900 border border-zinc-700 flex items-center px-3 text-white">
+            <div className="text-xs font-mono text-white flex items-center">
+              <span>{typedText}</span>
+              <span
+                className={`font-thin ${
+                  isTyping ? "animate-typingCursor" : "opacity-0"
+                }`}
+              >
+                |
+              </span>
+            </div>
           </div>
         </div>
       ) : (
